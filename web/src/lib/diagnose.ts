@@ -2,7 +2,10 @@
 // 점수 정의는 팀 합의 전 임시값이다. 바꿀 때는 locationScore()만 고친다.
 import type { AirbnbBinRow, Bin, District, LngLat, PremiumRow, ResidTierRow, Restaurant } from "./data";
 
-export const RADIUS_M = 500;
+import { distanceM, RADIUS_M } from "./geo";
+
+// 거리 계산은 lib/geo.ts로 옮김(기존 import 유지용 다시 내보내기)
+export { distanceM, RADIUS_M };
 
 /** 진단 화면에 필요한 데이터(서버 → 클라이언트로 넘기는 부분) */
 export type DiagnoseData = {
@@ -28,16 +31,6 @@ export type DiagnoseInput = {
   price: number; // 현재 1박 가격(€), 0이면 비교하지 않음
   host: HostSize;
 };
-
-/** 두 좌표 사이 거리(m) */
-export function distanceM(lng1: number, lat1: number, lng2: number, lat2: number): number {
-  const R = 6371000;
-  const r = Math.PI / 180;
-  const a =
-    Math.sin(((lat2 - lat1) * r) / 2) ** 2 +
-    Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lng2 - lng1) * r) / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
 
 export type NearbyRestaurant = Restaurant & { distance: number };
 

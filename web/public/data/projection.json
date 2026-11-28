@@ -1,0 +1,10 @@
+{
+  "_about": "매출 전망(담당: 희경). 시나리오 가정은 팀 가정. 연도별 값은 받으면 years에 채운다.",
+  "sample": true,
+  "scenarios": [
+    { "id": "low", "label": "보수", "share": 0.01, "take_rate": 0.10 },
+    { "id": "base", "label": "기본", "share": 0.03, "take_rate": 0.12 },
+    { "id": "high", "label": "낙관", "share": 0.05, "take_rate": 0.15 }
+  ],
+  "years": []
+}

@@ -10,12 +10,12 @@ const geistMono = Geist_Mono({
 });
 
 const DESCRIPTION =
-  "파리 숙소 위치를 넣으면 반경 500m 미쉐린 별 식당으로 미식 입지 점수와 같은 조건 숙소의 적정가(추정치)를 보여 줍니다. 에어비앤비 호스트·투자자를 위한 입지 진단.";
+  "먹고 싶은 파리 미쉐린 별 식당부터 고르세요. 걸어갈 수 있는 반경 500m 안의 호텔과 에어비앤비를 찾아 드립니다. 별 식당 123곳, 출시 전 사전 신청 단계.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://project-mtp.vercel.app"),
   title: {
-    default: "Paris Étoile — 파리 미식 입지 진단",
+    default: "Paris Étoile — 별 식당 옆에서 묵는 파리",
     template: "%s — Paris Étoile",
   },
   description: DESCRIPTION,
@@ -23,8 +23,8 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Paris Étoile",
     locale: "ko_KR",
-    title: "Paris Étoile — Bien placé ?",
-    description: "숙소의 가치, 주변의 별이 말해 줍니다. 파리 미쉐린 별 식당으로 보는 숙소 입지 진단.",
+    title: "Paris Étoile — La table d’abord.",
+    description: "먹고 싶은 별 식당부터 고르세요. 숙소는 그 옆에서 찾아 드립니다.",
   },
   twitter: { card: "summary_large_image" },
 };

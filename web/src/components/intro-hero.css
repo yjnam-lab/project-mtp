@@ -1,7 +1,7 @@
 ﻿.ih-stage {
   position: relative;
-  height: 86vh;
-  min-height: 480px;
+  height: calc(100svh - 64px);
+  min-height: 600px;
   max-height: 860px;
   overflow: hidden;
   background: #000;
@@ -56,42 +56,6 @@
   }
 }
 
-/* 메뉴 */
-.ih-nav {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-  flex-wrap: wrap;
-  padding-block: 14px;
-  /* 처음부터 보이는 메뉴: 페이지를 열 때 한 번만 짧게 나타남(다시 보기 때는 그대로 유지) */
-  animation: ih-nav-in 0.6s ease 0.3s both;
-}
-@keyframes ih-nav-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.ih-logo {
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-}
-.ih-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 30px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-.ih-links a:hover {
-  color: var(--brand);
-}
-
 /* 아래쪽: 장면 이름, 제목, 문구, 버튼 */
 .ih-bottom {
   margin-top: auto;
@@ -114,19 +78,23 @@
 .ih-title {
   margin-top: 6px;
   overflow: hidden;
-  white-space: nowrap;
-  font-size: clamp(48px, 12vw, 150px);
+  font-size: clamp(52px, 10vw, 140px);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.03em;
 }
-.ih-title span {
+.ih-word {
+  display: inline-block;
+  white-space: nowrap;
+  margin-right: 0.24em;
+}
+.ih-word span {
   display: inline-block;
   transform: translateY(110%);
   transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.ih-stage[data-phase="title"] .ih-title span,
-.ih-stage[data-phase="done"] .ih-title span {
+.ih-stage[data-phase="title"] .ih-word span,
+.ih-stage[data-phase="done"] .ih-word span {
   transform: none;
 }
 .ih-stage[data-phase="title"] .ih-cap,
@@ -144,6 +112,11 @@
 .ih-stage[data-phase="done"] .ih-sub {
   opacity: 1;
   transform: none;
+}
+/* 검색창 등: 애니메이션 중에도 바로 쓸 수 있게 처음부터 보임 */
+.ih-extra {
+  margin-top: 28px;
+  max-width: 760px;
 }
 .ih-foot {
   display: flex;
@@ -183,24 +156,11 @@
   opacity: 0;
 }
 
-@media (max-width: 900px) {
-  .ih-nav {
-    gap: 14px;
-  }
-  .ih-links {
-    gap: 14px;
-    font-size: 12px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .ih-scene,
-  .ih-title span,
+  .ih-word span,
   .ih-sub,
-  .ih-nav,
   .ih-bar {
     transition: none !important;
-  }
-  .ih-nav {
-    animation: none;
   }
 }

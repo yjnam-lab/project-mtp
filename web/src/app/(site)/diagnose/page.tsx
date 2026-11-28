@@ -9,6 +9,8 @@ import { formatCount } from "@/lib/format";
 export const metadata: Metadata = {
   title: "내 숙소 진단",
   description: "숙소 위치를 고르면 반경 500m 미쉐린 별 식당으로 미식 입지 점수와 적정가(추정치)를 보여 줍니다.",
+  // 1차 버전(호스트용) 화면: 메뉴에서 빼고 주소만 남김. 검색엔진 노출 차단
+  robots: { index: false, follow: false },
 };
 
 export default function DiagnosePage() {
@@ -27,7 +29,7 @@ export default function DiagnosePage() {
 
   return (
     <main className="w-full flex-1">
-      <PageHeader en="Diagnose" title="내 숙소 진단" current="/diagnose">
+      <PageHeader en="Diagnose" title="내 숙소 진단">
         지도에서 숙소 위치를 고르고 조건과 현재 1박 가격을 넣으세요. 반경 500m 안 별 식당으로 미식 입지 점수와 같은
         조건 숙소의 적정가(추정치)를 보여 드립니다.
       </PageHeader>

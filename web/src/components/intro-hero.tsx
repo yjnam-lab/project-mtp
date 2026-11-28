@@ -1,6 +1,5 @@
 ﻿"use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import "./intro-hero.css";
@@ -14,20 +13,14 @@ const SCENES = [
   { src: "/intro/4.jpg", caption: "La table", pos: "55% 60%", fallback: "radial-gradient(circle at center, #5a5a5a, #0b0b0b)" },
 ];
 
-const TITLE = "Bien placé ?";
+const TITLE = "La table d’abord.";
 const SCENE_GAP = 1150; // 장면 간격(ms)
 const TITLE_AT = 4500; // 제목 등장 시점(ms)
 const END_AT = 5600; // 인트로 끝(ms)
 
-const NAV = [
-  { href: "/diagnose", label: "Diagnose" },
-  { href: "/explore", label: "Explore" },
-  { href: "/evidence", label: "Evidence" },
-];
-
 type Phase = "idle" | "play" | "title" | "done";
 
-export function IntroHero() {
+export function IntroHero({ children }: { children?: React.ReactNode }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [active, setActive] = useState(-1);
   const [run, setRun] = useState(0);
@@ -89,21 +82,6 @@ export function IntroHero() {
       <div className={"ih-shade"} />
 
       <div className={"ih-layer"}>
-        <div className={"ih-in"}>
-          <header className={"ih-nav"}>
-            <Link href="/" className={"ih-logo"}>
-              Paris Étoile
-            </Link>
-            <nav className={"ih-links"}>
-              {NAV.map((n) => (
-                <Link key={n.href} href={n.href}>
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
-          </header>
-        </div>
-
         <div className={cn("ih-in", "ih-bottom")}>
           <p className={"ih-cap"} aria-hidden="true">
             {active >= 0 && (
@@ -114,13 +92,22 @@ export function IntroHero() {
             )}
           </p>
           <h1 className={"ih-title"} aria-label={TITLE}>
-            {TITLE.split("").map((ch, i) => (
-              <span key={i} aria-hidden="true" style={{ transitionDelay: `${i * 55}ms` }}>
-                {ch === " " ? "\u00a0" : ch}
-              </span>
-            ))}
+            {/* 낱말 단위로 묶어 휴대폰에서는 낱말 사이에서만 줄이 바뀌게 함 */}
+            {TITLE.split(" ").map((word, wi, words) => {
+              const offset = words.slice(0, wi).join(" ").length + (wi ? 1 : 0);
+              return (
+                <span key={wi} className="ih-word" aria-hidden="true">
+                  {word.split("").map((ch, i) => (
+                    <span key={i} style={{ transitionDelay: `${(offset + i) * 45}ms` }}>
+                      {ch}
+                    </span>
+                  ))}
+                </span>
+              );
+            })}
           </h1>
-          <p className={"ih-sub"}>숙소의 가치, 주변의 별이 말해 줍니다.</p>
+          <p className={"ih-sub"}>먹고 싶은 별 식당부터 고르세요. 숙소는 그 옆에서 찾아 드립니다.</p>
+          {children && <div className={"ih-extra"}>{children}</div>}
           <div className={"ih-foot"}>
             {phase === "done" ? (
               <button type="button" className={"ih-ctl"} onClick={play}>

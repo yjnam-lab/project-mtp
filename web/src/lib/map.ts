@@ -36,3 +36,13 @@ export function circlePolygon(lng: number, lat: number, radius: number): GeoJSON
 export function isCoarsePointer(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 }
+
+/** 이 기기에서 WebGL(지도 그리기)을 쓸 수 있는지 */
+export function hasWebGL(): boolean {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}

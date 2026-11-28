@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { type Column, ColumnChart } from "@/components/evidence/column-chart";
-import { container, PageHeader } from "@/components/page-header";
+import { AdminTitle } from "@/components/admin/admin-ui";
+import { container } from "@/components/page-header";
 import { getWebData } from "@/lib/data";
 import { sensitivity } from "@/lib/explore";
 import { formatCount, formatEuro, formatPct } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "분석 근거",
+  title: "인사이트",
   description: "파리 미쉐린 별 식당과 숙박의 공존, 호텔 등급, 1박 가격 프리미엄을 데이터로 보여 줍니다.",
 };
 
@@ -90,12 +90,14 @@ export default function EvidencePage() {
   ];
 
   return (
-    <main className="w-full flex-1">
-      <PageHeader en="Evidence" title="분석 근거" current="/evidence">
+    <div className="w-full">
+      <div className={`${container} pt-10 md:pt-14`}>
+        <AdminTitle title="인사이트">
         파리 에어비앤비 숙소 {formatCount(inv.listings)}곳, 등급 숙박시설 {formatCount(inv.hotels)}곳, 미쉐린 별 식당{" "}
         {inv.restaurants}곳을 반경 500m로 묶어 네 가지 질문을 확인했습니다. 모두 한 시점 자료로 본 함께 나타나는
         관계입니다.
-      </PageHeader>
+      </AdminTitle>
+      </div>
 
       {/* 질문과 결론 */}
       <section className={`${container} py-20 md:py-28`}>
@@ -285,18 +287,6 @@ export default function EvidencePage() {
         </div>
       </section>
 
-      {/* 마무리 */}
-      <section className="bg-foreground text-background">
-        <div className={`${container} flex flex-col gap-8 py-20 md:flex-row md:items-end md:justify-between md:py-28`}>
-          <h2 className="text-5xl font-bold tracking-tight md:text-7xl">On y va&nbsp;?</h2>
-          <Link
-            href="/diagnose"
-            className="inline-flex items-center justify-center bg-brand px-8 py-4 text-lg font-bold text-brand-foreground hover:bg-background hover:text-foreground"
-          >
-            내 숙소 진단하기 →
-          </Link>
-        </div>
-      </section>
-    </main>
+    </div>
   );
 }

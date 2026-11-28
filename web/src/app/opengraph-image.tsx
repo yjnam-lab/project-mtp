@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "Paris Étoile — Bien placé ? 숙소의 가치, 주변의 별이 말해 줍니다.";
+export const alt = "Paris Étoile — La table d’abord. 먹고 싶은 별 식당부터 고르세요.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -51,10 +51,10 @@ export default async function Image() {
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", width: 72, height: 6, background: "#d0102b", marginBottom: 28 }} />
             <div style={{ display: "flex", fontFamily: "Pretendard", fontWeight: 700, fontSize: 112, lineHeight: 1 }}>
-              Bien placé ?
+              La table d’abord.
             </div>
             <div style={{ display: "flex", fontFamily: "Pretendard", fontWeight: 200, fontSize: 40, marginTop: 24 }}>
-              숙소의 가치, 주변의 별이 말해 줍니다.
+              먹고 싶은 별 식당부터 고르세요. 숙소는 그 옆에서.
             </div>
           </div>
         </div>
