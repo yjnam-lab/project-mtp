@@ -1,5 +1,5 @@
 {
-  "_about": "운영 콘솔 깔때기. 측정을 켜기 전에는 예시 값. value가 null이면 '값 대기'.",
+  "_about": "운영 콘솔 퍼널. 측정을 켜기 전에는 예시 값. value가 null이면 '값 대기'.",
   "sample": true,
   "steps": [
     { "id": "visit", "label": "방문", "value": null },

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 export const ADMIN_TABS = [
   { href: "/admin", label: "개요" },
-  { href: "/admin/funnel", label: "깔때기" },
+  { href: "/admin/funnel", label: "퍼널" },
   { href: "/admin/packages", label: "패키지·지구" },
   { href: "/admin/supply", label: "공급" },
   { href: "/admin/projection", label: "매출 전망" },

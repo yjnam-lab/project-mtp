@@ -4,15 +4,18 @@ import { container } from "@/components/page-header";
 import { funnel } from "@/lib/content";
 import { EVENTS } from "@/lib/track";
 
-export const metadata: Metadata = { title: "깔때기" };
+export const metadata: Metadata = { title: "퍼널" };
 
 export default function AdminFunnel() {
   const first = funnel.steps[0]?.value ?? null;
   return (
     <div className={`${container} py-10 md:py-14`}>
-      <AdminTitle title="깔때기" sample={funnel.sample}>
-        방문 → 식당 선택 → 패키지 클릭 → 사전 신청. 측정은 아직 꺼 두었고, 켜기 전에는 예시 값을 씁니다(
-        <code className="font-mono text-sm">public/data/funnel.json</code>).
+      <AdminTitle title="퍼널" sample={funnel.sample}>
+        <p className="font-bold text-foreground">방문에서 사전 신청까지 단계별로 남는 사람 수</p>
+        <p className="mt-2">
+          방문 → 식당 선택 → 패키지 클릭 → 사전 신청. 측정은 아직 꺼 두었고, 켜기 전에는 예시 값을 씁니다(
+          <code className="font-mono text-sm">public/data/funnel.json</code>).
+        </p>
       </AdminTitle>
       <ol className="mt-10 grid max-w-3xl gap-4">
         {funnel.steps.map((s, i) => {
