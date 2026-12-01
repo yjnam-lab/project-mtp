@@ -35,15 +35,32 @@ export type StayHotel = {
 
 export type StaysFile = { sample: boolean; updated: string | null; airbnb: StayAirbnb[]; hotels: StayHotel[] };
 
+/** 가격 항목의 근거: estimate = 공개 데이터 기반 추정치, example = 예시 값 */
+export type PriceBasis = "estimate" | "example";
+
 export type PackageItem = {
   slug: string;
   title: string;
+  /** 카드 아래 한 줄 */
+  subtitle?: string;
   arr: number;
-  restaurants: string[]; // 식당 slug
+  restaurants: string[]; // 식당 slug(방문 순서와 무관)
   nights: number;
+  /** 기준 인원(가격 기준). 없으면 2 */
+  guests?: number;
+  /** 숙소: 좌표는 지도용. 실제 Airbnb 숙소 이름은 넣지 않는다 */
+  stay?: { type: "hotel" | "airbnb"; label: string; stars: number | null; lng: number; lat: number };
+  /** 기준 인원 총액(€) */
   price_from: number | null;
+  breakdown?: { label: string; amount: number; basis: PriceBasis }[];
   summary: string;
+  itinerary?: { day: string; title: string; body: string }[];
+  includes?: string[];
+  excludes?: string[];
+  /** web/public 아래 경로(예: /packages/xxx.jpg) */
   image: string | null;
+  /** 사진 출처 표기 */
+  image_credit?: string;
 };
 export type PackagesFile = { sample: boolean; packages: PackageItem[] };
 

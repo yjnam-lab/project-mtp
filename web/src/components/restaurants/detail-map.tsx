@@ -15,7 +15,9 @@ export type DetailMapData = {
   grid: { gx: number; gy: number; n: number }[];
 };
 
-export function DetailMap({ data }: { data: DetailMapData }) {
+/** variant="stay": 가운데가 숙소(패키지 상세). 숙소는 검은 점, 식당은 진한 레드 */
+export function DetailMap({ data, variant = "restaurant" }: { data: DetailMapData; variant?: "restaurant" | "stay" }) {
+  const stay = variant === "stay";
   const router = useRouter();
   const onOpen = (slug: string) => router.push(`/restaurants/${slug}`);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -126,7 +128,7 @@ export function DetailMap({ data }: { data: DetailMapData }) {
           paint: {
             "circle-radius": ["match", ["get", "stars"], 3, 7, 2, 6, 5],
             "circle-color": BRAND,
-            "circle-opacity": 0.55,
+            "circle-opacity": stay ? 1 : 0.55,
             "circle-stroke-color": "#ffffff",
             "circle-stroke-width": 1.5,
           },
@@ -139,7 +141,7 @@ export function DetailMap({ data }: { data: DetailMapData }) {
           id: "center",
           type: "circle",
           source: "center",
-          paint: { "circle-radius": 10, "circle-color": BRAND, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 },
+          paint: { "circle-radius": 10, "circle-color": stay ? INK : BRAND, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 },
         });
         setReady(true);
       });
@@ -169,6 +171,7 @@ export function DetailMap({ data }: { data: DetailMapData }) {
       cancelled = true;
       map?.remove();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 지도는 처음 한 번만 만든다(variant는 바뀌지 않음)
   }, []);
 
   return (
@@ -177,7 +180,11 @@ export function DetailMap({ data }: { data: DetailMapData }) {
         ref={boxRef}
         className="h-full w-full"
         role="region"
-        aria-label={`${data.center.name} 주변 지도. 반경 500m 안 호텔과 다른 별 식당`}
+        aria-label={
+          stay
+            ? `${data.center.name}와 패키지 식당 지도. 숙소 반경 500m`
+            : `${data.center.name} 주변 지도. 반경 500m 안 호텔과 다른 별 식당`
+        }
       />
       {!ready && (
         <p className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-muted-foreground">

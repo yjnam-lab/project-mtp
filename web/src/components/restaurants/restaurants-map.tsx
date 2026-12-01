@@ -23,8 +23,11 @@ export function RestaurantsMap({
   items,
   active,
   onOpen,
+  bounds = PARIS_BOUNDS,
 }: {
   items: MapRestaurant[];
+  /** 처음 보여 줄 범위(기본: 파리 전체) */
+  bounds?: [[number, number], [number, number]];
   /** 목록에서 마우스를 올린 식당(지도에서 강조) */
   active: string | null;
   onOpen: (slug: string) => void;
@@ -34,6 +37,7 @@ export function RestaurantsMap({
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const latest = useRef({ items, active, onOpen });
+  const initialBounds = useRef(bounds); // 처음 한 번만 쓴다
   useEffect(() => {
     latest.current = { items, active, onOpen };
   });
@@ -52,7 +56,7 @@ export function RestaurantsMap({
         map = new maplibregl.Map({
           container: boxRef.current,
           style: MAP_STYLE_URL,
-          bounds: PARIS_BOUNDS,
+          bounds: initialBounds.current,
           fitBoundsOptions: { padding: 16 },
           minZoom: 10.5,
           maxBounds: MAX_BOUNDS,

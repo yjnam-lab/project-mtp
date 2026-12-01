@@ -46,6 +46,17 @@ export default function AdminSupply() {
           </tbody>
         </table>
       </div>
+      <div className="mt-8 flex max-w-4xl flex-col gap-4 bg-foreground p-6 text-background md:flex-row md:items-center md:justify-between">
+        <p className="leading-relaxed">
+          공백 식당 {gaps}곳 근처 호텔을 모집합니다. 여행자에게 보이는 호텔 파트너 화면에 이 목록이 그대로 나갑니다.
+        </p>
+        <Link
+          href="/partners#contact"
+          className="inline-flex h-11 shrink-0 items-center bg-brand px-5 text-sm font-bold text-brand-foreground hover:bg-background hover:text-foreground"
+        >
+          호텔 파트너 화면 →
+        </Link>
+      </div>
       <div className="mt-10 grid max-w-4xl gap-6 md:grid-cols-2">
         <Slot title="공급 공백 지도" file="web.json · rest, hotels, grid">
           식당별 숙소 수를 지도에 표시합니다. 공백 식당에서 호텔 파트너 화면으로 연결합니다.

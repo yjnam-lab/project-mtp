@@ -44,6 +44,7 @@ export type RestaurantDetail = RestaurantInfo & {
   districtInfo: District | undefined;
 };
 
+import { isSupplyGap as isSupplyGapLocal } from "./supply";
 export { SUPPLY_GAP_HOTELS, isSupplyGap } from "./supply";
 
 const w = getWebData();
@@ -123,4 +124,12 @@ export function nearestWellSupplied(r: RestaurantInfo): (RestaurantInfo & { dist
   return ALL.filter((o) => o.slug !== r.slug && o.hotels >= WELL_SUPPLIED_HOTELS)
     .map((o) => ({ ...o, distance: distanceM(r.lng, r.lat, o.lng, o.lat) }))
     .sort((a, b) => a.distance - b.distance)[0];
+}
+
+/** 공급 공백 식당(4~5성 호텔 부족)과 가장 가까운 4~5성 호텔까지 거리 */
+export function getSupplyGaps(): (RestaurantInfo & { nearestHotel: number })[] {
+  return ALL.filter(isSupplyGapLocal).map((r) => ({
+    ...r,
+    nearestHotel: Math.min(...w.hotels.map(([lng, lat]) => distanceM(r.lng, r.lat, lng, lat))),
+  }));
 }

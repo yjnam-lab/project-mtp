@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { container } from "@/components/page-header";
+import { SaveButton } from "@/components/site/save-button";
 import { DetailMap, type DetailMapData } from "@/components/restaurants/detail-map";
-import { packages, stays } from "@/lib/content";
+import { PackageCard } from "@/components/packages/package-card";
+import { stays } from "@/lib/content";
+import { PACKAGES_SAMPLE, packagesWithRestaurant, toCard } from "@/lib/packages";
 import { formatCount, formatEuro, formatPct } from "@/lib/format";
 import { RADIUS_M, directionsUrl, distanceM, osmUrl, walkMinutes } from "@/lib/geo";
 import { arrKo, cuisineKo, starsText } from "@/lib/labels";
@@ -51,7 +54,7 @@ export default async function RestaurantPage({ params }: PageProps<"/restaurants
   const near = <T extends { lng: number; lat: number }>(x: T) => distanceM(r.lng, r.lat, x.lng, x.lat) <= RADIUS_M;
   const pickedAirbnb = stays.airbnb.filter((a) => a.pick && near(a));
   const namedHotels = stays.hotels.filter(near);
-  const relatedPackages = packages.packages.filter((p) => p.restaurants.includes(r.slug));
+  const relatedPackages = packagesWithRestaurant(r.slug);
 
   const facts = [
     { label: "4~5성 호텔", value: `${r.hotels}곳`, note: `그중 5성 ${r.hotels5}곳` },
@@ -84,6 +87,7 @@ export default async function RestaurantPage({ params }: PageProps<"/restaurants
             {arrKo(r.arr)} {r.district} · {cuisineKo(r.cuisine)} · 미쉐린 가이드 2026 {r.stars}스타
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
+            <SaveButton kind="restaurants" id={r.slug} name={r.name} variant="label" tone="dark" />
             <a
               href={osmUrl(r.lng, r.lat)}
               target="_blank"
@@ -214,8 +218,8 @@ export default async function RestaurantPage({ params }: PageProps<"/restaurants
                 <Link href={`/restaurants?arr=${d.a}`} className="border-b-2 border-foreground pb-0.5 hover:border-brand hover:text-brand">
                   {arrKo(d.a)} 별 식당 {d.rest}곳 보기 →
                 </Link>
-                <Link href="/districts" className="border-b-2 border-foreground pb-0.5 hover:border-brand hover:text-brand">
-                  미식 지구 소개 →
+                <Link href={`/districts/${d.a}`} className="border-b-2 border-foreground pb-0.5 hover:border-brand hover:text-brand">
+                  {arrKo(d.a)} 미식 지구 소개 →
                 </Link>
               </div>
             </div>
@@ -299,12 +303,10 @@ export default async function RestaurantPage({ params }: PageProps<"/restaurants
           <div className="mt-10 border-t border-border pt-8">
             <h3 className="text-lg font-bold">이 식당이 들어간 패키지</h3>
             {relatedPackages.length ? (
-              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              <ul className="mt-4 grid gap-px border border-border bg-border sm:grid-cols-2">
                 {relatedPackages.map((p) => (
                   <li key={p.slug}>
-                    <Link href={`/packages/${p.slug}`} className="block border border-border bg-background p-5 font-bold hover:border-foreground">
-                      {p.title} →
-                    </Link>
+                    <PackageCard p={toCard(p)} sample={PACKAGES_SAMPLE} />
                   </li>
                 ))}
               </ul>

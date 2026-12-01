@@ -50,6 +50,22 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-5 lg:ml-0">
           <Link
+            href="/saved"
+            aria-label="찜한 목록"
+            title="찜한 목록"
+            aria-current={isCurrent(path, "/saved") ? "page" : undefined}
+            className="-mx-2 inline-flex h-11 w-11 items-center justify-center text-background/70 hover:text-background aria-[current=page]:text-brand"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2.8l2.75 6.1 6.65.6-5.03 4.4 1.5 6.5L12 17l-5.87 3.4 1.5-6.5L2.6 9.5l6.65-.6z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              />
+            </svg>
+          </Link>
+          <Link
             href="/partners"
             aria-current={isCurrent(path, "/partners") ? "page" : undefined}
             className="hidden text-sm font-bold text-background/70 hover:text-background lg:inline"
@@ -83,7 +99,7 @@ export function SiteHeader() {
       {open && (
         <nav id="mobile-menu" aria-label="주 메뉴" className="border-t border-background/15 lg:hidden">
           <ul className={`${container} grid py-2`}>
-            {[...MAIN_NAV, { href: "/partners", label: "호텔 파트너" }].map((n) => (
+            {[...MAIN_NAV, { href: "/partners", label: "호텔 파트너" }, { href: "/saved", label: "찜한 목록" }].map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}

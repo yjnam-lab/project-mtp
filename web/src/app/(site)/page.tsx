@@ -3,7 +3,8 @@ import { IntroHero } from "@/components/intro-hero";
 import { container } from "@/components/page-header";
 import { RestaurantCard } from "@/components/restaurants/restaurant-card";
 import { SearchBox, type SearchItem } from "@/components/site/search-box";
-import { packages } from "@/lib/content";
+import { PackageCard } from "@/components/packages/package-card";
+import { PACKAGES_SAMPLE, getPackages, toCard } from "@/lib/packages";
 import { getWebData } from "@/lib/data";
 import { formatCount, formatEuro, formatPct } from "@/lib/format";
 import { arrFr, arrKo, starsText } from "@/lib/labels";
@@ -112,22 +113,28 @@ export default function Home() {
       {/* 02 대표 패키지 자리: 패키지가 들어오면(packages.json) 패키지 카드, 그전에는 미식 지구 카드 */}
       <section className="border-t border-border bg-muted">
         <div className={`${container} py-20 md:py-28`}>
-          {packages.packages.length ? (
+          {getPackages().length ? (
             <>
               <p className="text-sm font-bold text-brand tabular-nums">02 · 패키지</p>
               <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">별 식당의 저녁과 그 옆의 하룻밤</h2>
-              <ul className="mt-10 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
-                {packages.packages.slice(0, 4).map((p) => (
-                  <li key={p.slug} className="bg-background">
-                    <Link href={`/packages/${p.slug}`} className="block h-full p-6 hover:bg-muted">
-                      <p className="text-sm font-bold text-muted-foreground">{arrKo(p.arr)}</p>
-                      <h3 className="mt-2 text-xl font-bold">{p.title}</h3>
-                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.summary}</p>
-                      {p.price_from !== null && <p className="mt-4 font-bold">{formatEuro(p.price_from)}부터</p>}
-                    </Link>
-                  </li>
-                ))}
+              {PACKAGES_SAMPLE && (
+                <p className="mt-3 text-sm text-muted-foreground">서비스 모습을 보여 드리기 위한 예시 패키지입니다.</p>
+              )}
+              <ul className="mt-10 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+                {getPackages()
+                  .slice(0, 3)
+                  .map((p) => (
+                    <li key={p.slug}>
+                      <PackageCard p={toCard(p)} sample={PACKAGES_SAMPLE} />
+                    </li>
+                  ))}
               </ul>
+              <Link
+                href="/packages"
+                className="mt-8 inline-block border-b-2 border-foreground pb-1 font-bold hover:border-brand hover:text-brand"
+              >
+                패키지 모두 보기 →
+              </Link>
             </>
           ) : (
             <>
@@ -139,7 +146,7 @@ export default function Home() {
               <ul className="mt-10 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
                 {TOP_DISTRICTS.map((d) => (
                   <li key={d.a} className="bg-background">
-                    <Link href={`/restaurants?arr=${d.a}`} className="group flex h-full flex-col p-6 hover:bg-background/60">
+                    <Link href={`/districts/${d.a}`} className="group flex h-full flex-col p-6 hover:bg-background/60">
                       <p className="text-5xl font-extralight tracking-tight">
                         {arrFr(d.a)} <span className="text-2xl">{d.name}</span>
                       </p>

@@ -1,5 +1,101 @@
 {
-  "_about": "패키지(숙소 + 식당 묶음) 3~5개. 비어 있으면 홈 '대표 패키지' 자리에 미식 지구 카드가 대신 보인다.",
+  "_about": "패키지(숙소 + 식당 묶음) 3~5개. sample이 true인 동안 모든 화면에 '예시' 배지가 붙는다. 팀 패키지가 오면 packages 배열을 바꾸고 sample을 false로. 숙소 위치는 실제 4~5성 호텔·에어비앤비 밀집 칸의 좌표이지만 이름은 넣지 않는다. 가격은 2인 기준 총액(€). breakdown의 basis: estimate(공개 데이터 기반 추정치) | example(예시 값). 저녁은 1인 예시 값 × 2인.",
   "sample": true,
-  "packages": []
+  "packages": [
+    {
+      "slug": "champs-elysees-trois-etoiles",
+      "title": "샹젤리제, 3스타 두 번의 저녁",
+      "subtitle": "Le Cinq와 Pierre Gagnaire, 그 사이의 5성 호텔에서 2박",
+      "arr": 8,
+      "restaurants": ["le-cinq", "pierre-gagnaire"],
+      "nights": 2,
+      "guests": 2,
+      "stay": {
+        "type": "hotel",
+        "label": "8구 5성 호텔",
+        "stars": 5,
+        "lng": 2.3012,
+        "lat": 48.8711
+      },
+      "price_from": 3600,
+      "breakdown": [
+        { "label": "5성 호텔 2박 (1박 €900)", "amount": 1800, "basis": "example" },
+        { "label": "Le Cinq 저녁 2인 (1인 €450)", "amount": 900, "basis": "example" },
+        { "label": "Pierre Gagnaire 저녁 2인 (1인 €450)", "amount": 900, "basis": "example" }
+      ],
+      "summary": "파리에서 별 식당이 가장 많이 모인 8구. 3스타 두 곳이 걸어서 7분 거리에 있고, 숙소는 두 식당 모두에서 걸어서 3분 남짓입니다.",
+      "itinerary": [
+        { "day": "1일 차", "title": "체크인, Le Cinq", "body": "오후에 체크인하고 몽테뉴 거리를 걷습니다. 저녁은 조르주 상크 거리의 Le Cinq." },
+        { "day": "2일 차", "title": "샹젤리제, Pierre Gagnaire", "body": "낮에는 개선문과 샹젤리제. 저녁은 숙소에서 걸어서 3분, Pierre Gagnaire." },
+        { "day": "3일 차", "title": "체크아웃", "body": "오전에 체크아웃합니다." }
+      ],
+      "includes": ["5성 호텔 2박(2인 1실)", "별 식당 저녁 2회(코스 기준, 2인)"],
+      "excludes": ["항공", "식당의 음료·추가 주문", "도시 관광세"],
+      "image": null
+    },
+    {
+      "slug": "tour-eiffel-deux-tables",
+      "title": "에펠탑 옆, 걸어서 두 번의 저녁",
+      "subtitle": "David Toutain과 Divellec, 바로 옆 아파트에서 2박",
+      "arr": 7,
+      "restaurants": ["david-toutain", "divellec"],
+      "nights": 2,
+      "guests": 2,
+      "stay": {
+        "type": "airbnb",
+        "label": "7구 아파트(집 전체)",
+        "stars": null,
+        "lng": 2.31004,
+        "lat": 48.86068
+      },
+      "price_from": 1390,
+      "breakdown": [
+        { "label": "집 전체 2박 (1박 약 €213)", "amount": 426, "basis": "estimate" },
+        { "label": "David Toutain 저녁 2인 (1인 €300)", "amount": 600, "basis": "example" },
+        { "label": "Divellec 저녁 2인 (1인 €180)", "amount": 360, "basis": "example" }
+      ],
+      "summary": "앵발리드와 에펠탑 사이 7구. 2스타와 1스타가 150m 거리에 있고, 숙소는 두 식당 모두에서 걸어서 2분 안쪽입니다.",
+      "itinerary": [
+        { "day": "1일 차", "title": "체크인, David Toutain", "body": "체크인 뒤 앵발리드 주변을 걷습니다. 저녁은 숙소 바로 앞, David Toutain." },
+        { "day": "2일 차", "title": "에펠탑, Divellec", "body": "낮에는 에펠탑과 센강. 저녁은 해산물로 이름난 Divellec." },
+        { "day": "3일 차", "title": "체크아웃", "body": "오전에 체크아웃합니다." }
+      ],
+      "includes": ["추천 기준을 충족한 아파트 2박(집 전체, 2인)", "별 식당 저녁 2회(코스 기준, 2인)"],
+      "excludes": ["항공", "식당의 음료·추가 주문", "청소비·도시 관광세"],
+      "image": null
+    },
+    {
+      "slug": "louvre-trois-soirs",
+      "title": "루브르, 세 번의 저녁",
+      "subtitle": "Kei · Hakuba · Granite, 4성 호텔에서 3박",
+      "arr": 1,
+      "restaurants": ["kei", "hakuba", "granite"],
+      "nights": 3,
+      "guests": 2,
+      "stay": {
+        "type": "hotel",
+        "label": "1구 4성 호텔",
+        "stars": 4,
+        "lng": 2.3426,
+        "lat": 48.8613
+      },
+      "price_from": 3060,
+      "breakdown": [
+        { "label": "4성 호텔 3박 (1박 €400)", "amount": 1200, "basis": "example" },
+        { "label": "Kei 저녁 2인 (1인 €450)", "amount": 900, "basis": "example" },
+        { "label": "Hakuba 저녁 2인 (1인 €300)", "amount": 600, "basis": "example" },
+        { "label": "Granite 저녁 2인 (1인 €180)", "amount": 360, "basis": "example" }
+      ],
+      "summary": "루브르와 팔레 루아얄 사이 1구. 3스타·2스타·1스타 세 곳이 모두 숙소에서 걸어서 5분 안쪽입니다.",
+      "itinerary": [
+        { "day": "1일 차", "title": "체크인, Granite", "body": "체크인 뒤 팔레 루아얄 정원. 저녁은 숙소 바로 옆 Granite." },
+        { "day": "2일 차", "title": "루브르, Kei", "body": "낮에는 루브르 박물관. 저녁은 3스타 Kei." },
+        { "day": "3일 차", "title": "생토노레, Hakuba", "body": "낮에는 생토노레 거리. 저녁은 2스타 스시 Hakuba." },
+        { "day": "4일 차", "title": "체크아웃", "body": "오전에 체크아웃합니다." }
+      ],
+      "includes": ["4성 호텔 3박(2인 1실)", "별 식당 저녁 3회(코스 기준, 2인)"],
+      "excludes": ["항공", "식당의 음료·추가 주문", "도시 관광세"],
+      "image": null
+    }
+  ]
 }
