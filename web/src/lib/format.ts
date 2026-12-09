@@ -15,3 +15,18 @@ export function formatEuro(value: number): string {
 export function formatCount(value: number): string {
   return value.toLocaleString("en-US");
 }
+
+/** 1549859 → "€1.55M", 150235 → "€150k", 98.3 → "€98.3" (소수 한 자리까지) */
+export function formatEuroShort(value: number): string {
+  const sign = value < 0 ? "−" : "";
+  const v = Math.abs(value);
+  // 유효숫자 3자리: €1.55M, €15.5M, €155M (끝의 0은 지움: €1.5M)
+  if (v >= 1_000_000) {
+    const m = v / 1_000_000;
+    const d = m >= 100 ? 0 : m >= 10 ? 1 : 2;
+    return `${sign}€${Number(m.toFixed(d))}M`;
+  }
+  if (v >= 10_000) return `${sign}€${Math.round(v / 1000)}k`;
+  if (Number.isInteger(v)) return `${sign}€${v.toLocaleString("en-US")}`;
+  return `${sign}€${v.toLocaleString("en-US", { maximumFractionDigits: 1 })}`;
+}

@@ -1,10 +1,21 @@
 // 운영 콘솔 공통 조각: 제목, 예시 배지, 빈 칸
-export function AdminTitle({ title, children, sample }: { title: string; children?: React.ReactNode; sample?: boolean }) {
+export function AdminTitle({
+  title,
+  children,
+  sample,
+  sampleLabel,
+}: {
+  title: string;
+  children?: React.ReactNode;
+  sample?: boolean;
+  /** 배지 문구(기본 "예시") */
+  sampleLabel?: string;
+}) {
   return (
     <div className="max-w-3xl">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{title}</h1>
-        {sample && <SampleBadge />}
+        {sample && <SampleBadge label={sampleLabel} />}
       </div>
       {children && <div className="mt-3 leading-relaxed text-muted-foreground">{children}</div>}
     </div>

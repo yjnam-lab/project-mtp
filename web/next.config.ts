@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/explore", destination: "/districts", permanent: false },
       { source: "/evidence", destination: "/admin/insights", permanent: false },
+      // 운영 콘솔 "패키지·지구" 탭 → "단위 경제성"(12/9 결정)
+      { source: "/admin/packages", destination: "/admin/unit-economics", permanent: false },
     ];
   },
   cacheComponents: true,
