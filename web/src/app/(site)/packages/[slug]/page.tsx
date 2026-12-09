@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PackageBuilder } from "@/components/packages/package-builder";
 import { PackageCard, PackageVisual } from "@/components/packages/package-card";
 import { container } from "@/components/page-header";
 import { DetailMap } from "@/components/restaurants/detail-map";
 import { SaveButton } from "@/components/site/save-button";
-import { formatEuro } from "@/lib/format";
 import { walkMinutes } from "@/lib/geo";
 import { arrKo, cuisineKo, starsText } from "@/lib/labels";
-import { PACKAGES_SAMPLE, findPackage, getPackages, packageMapData, toCard } from "@/lib/packages";
+import { PACKAGES_SAMPLE, PRICING, findPackage, getPackages, packageMapData, toCard } from "@/lib/packages";
+import { euro } from "@/lib/pricing";
 
 export function generateStaticParams() {
   return getPackages().map((p) => ({ slug: p.slug }));
@@ -20,8 +21,6 @@ export async function generateMetadata({ params }: PageProps<"/packages/[slug]">
   if (!p) return { title: "패키지를 찾을 수 없습니다" };
   return { title: p.title, description: p.subtitle ?? p.summary };
 }
-
-const BASIS = { estimate: "추정치", example: "예시" } as const;
 
 export default async function PackagePage({ params }: PageProps<"/packages/[slug]">) {
   const { slug } = await params;
@@ -37,8 +36,8 @@ export default async function PackagePage({ params }: PageProps<"/packages/[slug
     { label: "숙소에서 식당까지", value: p.maxWalk !== null ? `도보 ${p.maxWalk}분` : "—", note: "가장 먼 식당 기준" },
     {
       label: `${p.guests}인 총액`,
-      value: p.price_from !== null ? formatEuro(p.price_from) : "가격 미정",
-      note: PACKAGES_SAMPLE ? "예시 가격" : "숙소 + 저녁",
+      value: euro(p.price_from),
+      note: "추천 조합 · 예시 가격",
     },
   ];
 
@@ -125,7 +124,7 @@ export default async function PackagePage({ params }: PageProps<"/packages/[slug
               <h3 className="mt-10 text-lg font-bold">숙소</h3>
               <p className="mt-2 leading-relaxed">
                 {p.stay.label}
-                {p.stay.type === "airbnb" ? " · 추천 기준을 충족한 숙소" : ""}
+                {p.stay.type === "airbnb" ? " · 식당 500m 안의 숙소" : ""}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {PACKAGES_SAMPLE
@@ -185,48 +184,19 @@ export default async function PackagePage({ params }: PageProps<"/packages/[slug
         </section>
       ) : null}
 
-      {/* 가격 + 포함 */}
-      <section className={`${container} grid gap-12 py-12 md:py-16 lg:grid-cols-2`}>
-        <div>
-          <h2 className="text-xl font-bold">가격 구성 ({p.guests}인 기준)</h2>
-          {p.breakdown?.length ? (
-            <table className="mt-4 w-full text-sm">
-              <tbody>
-                {p.breakdown.map((b) => (
-                  <tr key={b.label} className="border-b border-border">
-                    <td className="py-3 pr-4">
-                      {b.label}
-                      <span className="ml-2 inline-flex h-5 items-center border border-border px-1.5 text-[11px] text-muted-foreground">
-                        {BASIS[b.basis]}
-                      </span>
-                    </td>
-                    <td className="py-3 text-right font-bold tabular-nums">{formatEuro(b.amount)}</td>
-                  </tr>
-                ))}
-              </tbody>
-              {p.price_from !== null && (
-                <tfoot>
-                  <tr>
-                    <th scope="row" className="pt-4 text-left font-bold">
-                      합계
-                    </th>
-                    <td className="pt-4 text-right text-2xl font-bold tabular-nums">{formatEuro(p.price_from)}</td>
-                  </tr>
-                </tfoot>
-              )}
-            </table>
-          ) : (
-            <p className="mt-4 text-muted-foreground">가격은 출시 때 안내해 드립니다.</p>
-          )}
-          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-            추정치는 Inside Airbnb 파리 숙소로 학습한 가격 모델의 값이고, 예시는 화면을 보여 드리기 위한 값입니다. 실제 가격은 날짜와 예약
-            시점에 따라 달라집니다.
-          </p>
-        </div>
-        <div className="grid content-start gap-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+      {/* 직접 고르기 + 포함 */}
+      <section className={`${container} py-12 md:py-16`}>
+        <PackageBuilder
+          slug={p.slug}
+          pricing={PRICING}
+          dinners={p.dinners.map(({ slug, name, stars }) => ({ slug, name, stars }))}
+          defaultStay={p.stayOption}
+          defaultNights={p.nights}
+        />
+        <div className="mt-12 grid gap-8 sm:grid-cols-2">
           {p.includes?.length ? (
             <div>
-              <h2 className="text-xl font-bold">포함</h2>
+              <h2 className="text-xl font-bold">추천 조합에 포함</h2>
               <ul className="mt-4 grid gap-2 text-sm">
                 {p.includes.map((x) => (
                   <li key={x} className="flex gap-2">
@@ -291,7 +261,7 @@ export default async function PackagePage({ params }: PageProps<"/packages/[slug
 
       <section className={`${container} pb-10 text-sm leading-relaxed text-muted-foreground`}>
         <ul className="grid gap-1.5">
-          <li>· 식당 예약을 패키지에 포함할지는 검토하고 있으며, 출시 때 패키지마다 안내합니다.</li>
+          <li>· 패키지는 숙소와 별 식당 저녁 예약을 함께 묶습니다. 저녁 날짜와 시간은 식당 사정에 따라 조정될 수 있습니다.</li>
           <li>· 거리와 도보 시간은 숙소 좌표에서 잰 직선거리 기준입니다(분당 80m).</li>
           <li>· 식당과 숙소는 예시이며 제휴 관계를 뜻하지 않습니다.</li>
         </ul>

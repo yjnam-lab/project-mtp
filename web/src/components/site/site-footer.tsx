@@ -6,7 +6,7 @@ const LINKS = [
   { href: "/about", label: "서비스 소개" },
   { href: "/faq", label: "자주 묻는 질문" },
   { href: "/apply", label: "사전 신청 안내" },
-  { href: "/partners", label: "호텔 파트너" },
+  { href: "/partners", label: "숙소 파트너" },
   { href: "/privacy", label: "개인정보 처리방침" },
   { href: "/sources", label: "데이터 출처" },
 ];

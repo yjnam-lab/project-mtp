@@ -40,8 +40,8 @@ export default function RestaurantsPage() {
         <ul className="grid gap-1.5 border-t border-border pt-6">
           <li>· &ldquo;4~5성 호텔&rdquo;은 식당에서 직선거리 500m 안의 Atout France 등급 4~5성 숙박시설 수입니다.</li>
           <li>
-            · &ldquo;주변 에어비앤비 약 N곳&rdquo;은 같은 반경 안의 전체 에어비앤비 숙소를 150m 격자 칸으로 센 대략적인 수이며,
-            추천 숙소 수가 아닙니다.
+            · &ldquo;에어비앤비 N곳&rdquo;은 같은 반경 안에서 2인 이상 묵을 수 있고 1박 가격이 있는 에어비앤비 숙소 수입니다(Inside
+            Airbnb 파리).
           </li>
           <li>· 식당과 숙소는 예시이며 제휴 관계를 뜻하지 않습니다.</li>
         </ul>

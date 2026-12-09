@@ -1,6 +1,6 @@
 "use client";
 
-// 호텔 제휴 문의 양식. 전송은 lib/submit.ts 한 곳에서(지금은 꺼져 있어 저장·전송하지 않음)
+// 숙소 제휴 문의 양식(호텔 · 에어비앤비 호스트). 전송은 lib/submit.ts 한 곳에서(지금은 꺼져 있어 저장·전송하지 않음)
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { SUBMIT_ENABLED, isEmail, submitForm } from "@/lib/submit";
@@ -8,8 +8,13 @@ import { SUBMIT_ENABLED, isEmail, submitForm } from "@/lib/submit";
 type Field = "hotel" | "name" | "email" | "consent";
 type Errors = Partial<Record<Field, string>>;
 
+export type PartnerKind = "hotel" | "host";
+
 export function PartnerForm({ replyDays }: { replyDays: number }) {
   const id = useId();
+  const [kind, setKind] = useState<PartnerKind>("hotel");
+  const [listings, setListings] = useState("");
+  const [arr, setArr] = useState("");
   const [hotel, setHotel] = useState("");
   const [stars, setStars] = useState("");
   const [name, setName] = useState("");
@@ -29,9 +34,9 @@ export function PartnerForm({ replyDays }: { replyDays: number }) {
 
   const validate = (): Errors => {
     const e: Errors = {};
-    if (!hotel.trim()) e.hotel = "호텔 이름을 입력해 주세요.";
-    if (!name.trim()) e.name = "담당자 이름을 입력해 주세요.";
-    if (!email.trim()) e.email = "업무용 이메일을 입력해 주세요.";
+    if (kind === "hotel" && !hotel.trim()) e.hotel = "호텔 이름을 입력해 주세요.";
+    if (!name.trim()) e.name = kind === "hotel" ? "담당자 이름을 입력해 주세요." : "이름을 입력해 주세요.";
+    if (!email.trim()) e.email = "이메일을 입력해 주세요.";
     else if (!isEmail(email)) e.email = "이메일 주소를 다시 확인해 주세요.";
     if (!consent) e.consent = "동의해 주셔야 문의를 보낼 수 있습니다.";
     return e;
@@ -45,15 +50,13 @@ export function PartnerForm({ replyDays }: { replyDays: number }) {
     if (first) return { hotel: hotelRef, name: nameRef, email: emailRef, consent: consentRef }[first].current?.focus();
     setSending(true);
     setSendError(null);
-    const n = Number(rooms);
-    const res = await submitForm("partner", {
-      hotel: hotel.trim(),
-      stars: stars || null,
-      name: name.trim(),
-      email: email.trim(),
-      rooms: rooms && Number.isFinite(n) ? n : null,
-      message: message.trim(),
-    });
+    const num = (v: string) => (v && Number.isFinite(Number(v)) ? Number(v) : null);
+    const res = await submitForm(
+      "partner",
+      kind === "hotel"
+        ? { kind, hotel: hotel.trim(), stars: stars || null, name: name.trim(), email: email.trim(), rooms: num(rooms), message: message.trim() }
+        : { kind, name: name.trim(), email: email.trim(), listings: num(listings), arr: num(arr), message: message.trim() },
+    );
     setSending(false);
     if (!res.ok) return setSendError(res.error);
     setDone({ stored: res.stored });
@@ -94,6 +97,36 @@ export function PartnerForm({ replyDays }: { replyDays: number }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-7">
+      <fieldset>
+        <legend className={label}>숙소 유형 {req}</legend>
+        <div className="mt-2 grid grid-cols-2 border border-foreground text-sm font-bold sm:max-w-md">
+          {(
+            [
+              ["hotel", "호텔"],
+              ["host", "에어비앤비 호스트"],
+            ] as const
+          ).map(([k, t]) => (
+            <label
+              key={k}
+              className={`flex h-12 cursor-pointer items-center justify-center gap-2 ${kind === k ? "bg-foreground text-background" : "hover:bg-muted"}`}
+            >
+              <input
+                type="radio"
+                name={`${id}-kind`}
+                value={k}
+                checked={kind === k}
+                onChange={() => {
+                  setKind(k);
+                  setErrors({});
+                }}
+                className="sr-only"
+              />
+              {t}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {kind === "hotel" && (
       <div className="grid gap-7 sm:grid-cols-[2fr_1fr]">
         <div>
           <label htmlFor={`${id}-hotel`} className={label}>
@@ -114,17 +147,18 @@ export function PartnerForm({ replyDays }: { replyDays: number }) {
           </select>
         </div>
       </div>
+      )}
       <div className="grid gap-7 sm:grid-cols-2">
         <div>
           <label htmlFor={`${id}-name`} className={label}>
-            담당자 이름 {req}
+            {kind === "hotel" ? "담당자 이름" : "이름"} {req}
           </label>
           <input ref={nameRef} id={`${id}-name`} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={`${field} ${errors.name ? "border-brand" : ""}`} {...a11y("name")} />
           {err("name")}
         </div>
         <div>
           <label htmlFor={`${id}-email`} className={label}>
-            업무용 이메일 {req}
+            {kind === "hotel" ? "업무용 이메일" : "이메일"} {req}
           </label>
           <input
             ref={emailRef}
@@ -140,12 +174,36 @@ export function PartnerForm({ replyDays }: { replyDays: number }) {
           {err("email")}
         </div>
       </div>
-      <div className="sm:max-w-[12rem]">
-        <label htmlFor={`${id}-rooms`} className={label}>
-          객실 수 {opt}
-        </label>
-        <input id={`${id}-rooms`} type="number" min={1} inputMode="numeric" value={rooms} onChange={(e) => setRooms(e.target.value)} className={field} />
-      </div>
+      {kind === "hotel" ? (
+        <div className="sm:max-w-[12rem]">
+          <label htmlFor={`${id}-rooms`} className={label}>
+            객실 수 {opt}
+          </label>
+          <input id={`${id}-rooms`} type="number" min={1} inputMode="numeric" value={rooms} onChange={(e) => setRooms(e.target.value)} className={field} />
+        </div>
+      ) : (
+        <div className="grid gap-7 sm:grid-cols-2 sm:max-w-md">
+          <div>
+            <label htmlFor={`${id}-listings`} className={label}>
+              숙소 수 {opt}
+            </label>
+            <input id={`${id}-listings`} type="number" min={1} inputMode="numeric" value={listings} onChange={(e) => setListings(e.target.value)} className={field} />
+          </div>
+          <div>
+            <label htmlFor={`${id}-arr`} className={label}>
+              숙소가 있는 구 {opt}
+            </label>
+            <select id={`${id}-arr`} value={arr} onChange={(e) => setArr(e.target.value)} className={field}>
+              <option value="">고르지 않음</option>
+              {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={n}>
+                  {n}구
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
       <div>
         <label htmlFor={`${id}-msg`} className={label}>
           문의 내용 {opt}

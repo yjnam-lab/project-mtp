@@ -5,13 +5,16 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useMemo, useRef, useState } from "react";
 import { arrKo, starsText } from "@/lib/labels";
+import { type Pricing, type StayOptionId, euro, quote } from "@/lib/pricing";
 import { type Searchable, matchQuery } from "@/lib/search";
 import { SUBMIT_ENABLED, isEmail, submitForm } from "@/lib/submit";
 import { track } from "@/lib/track";
 
 export type ApplyRestaurant = Searchable & { slug: string; stars: number };
 export type ApplyPackage = { slug: string; title: string };
-export type ApplyOptions = { restaurants: ApplyRestaurant[]; packages: ApplyPackage[] };
+export type ApplyOptions = { restaurants: ApplyRestaurant[]; packages: ApplyPackage[]; pricing: Pricing };
+/** 패키지 "직접 고르기"에서 넘어온 조합 */
+export type ApplyCombo = { stay: StayOptionId; nights: number };
 
 export const MAX_RESTAURANTS = 3;
 /** 완료 화면으로 넘기는 요약(이 탭의 sessionStorage) */
@@ -21,6 +24,8 @@ export type ApplySummary = {
   package: string | null;
   month: string | null;
   party: string | null;
+  /** "5성 호텔 2박 · 저녁 2회 · 예상 €3,200(예시)" */
+  combo?: string | null;
   email: string;
   stored: boolean;
 };
@@ -36,7 +41,7 @@ const PARTY = [
   { value: "5+", label: "5명 이상" },
 ];
 
-/** 주소의 ?restaurant=a,b&package=x 를 읽어 미리 채운다 */
+/** 주소의 ?restaurant=a,b&package=x(&stay=hotel5&nights=2) 를 읽어 미리 채운다 */
 export function ApplyFormFromUrl({ options }: { options: ApplyOptions }) {
   const sp = useSearchParams();
   const known = new Set(options.restaurants.map((r) => r.slug));
@@ -47,23 +52,37 @@ export function ApplyFormFromUrl({ options }: { options: ApplyOptions }) {
     .slice(0, MAX_RESTAURANTS);
   const pk = sp.get("package");
   const pkg = options.packages.some((p) => p.slug === pk) ? pk : null;
+  const st = sp.get("stay");
+  const n = Number(sp.get("nights"));
+  const pr = options.pricing;
+  const combo: ApplyCombo | null =
+    pkg && pr.stays.some((o) => o.id === st) && Number.isInteger(n) && n >= pr.nights_min && n <= pr.nights_max
+      ? { stay: st as StayOptionId, nights: n }
+      : null;
   // 주소가 바뀌면 양식을 새로 시작
-  return <ApplyForm key={`${rs.join(",")}|${pkg}`} options={options} initial={{ restaurants: rs, package: pkg }} />;
+  return (
+    <ApplyForm
+      key={`${rs.join(",")}|${pkg}|${combo?.stay}|${combo?.nights}`}
+      options={options}
+      initial={{ restaurants: rs, package: pkg, combo }}
+    />
+  );
 }
 
 type Errors = Partial<Record<"email" | "consent", string>>;
 
 export function ApplyForm({
   options,
-  initial = { restaurants: [], package: null },
+  initial = { restaurants: [], package: null, combo: null },
 }: {
   options: ApplyOptions;
-  initial?: { restaurants: string[]; package: string | null };
+  initial?: { restaurants: string[]; package: string | null; combo: ApplyCombo | null };
 }) {
   const router = useRouter();
   const id = useId();
   const [restaurants, setRestaurants] = useState<string[]>(initial.restaurants);
   const [pkg, setPkg] = useState<string>(initial.package ?? "");
+  const [combo, setCombo] = useState<ApplyCombo | null>(initial.combo);
   const [month, setMonth] = useState("");
   const [party, setParty] = useState("");
   const [email, setEmail] = useState("");
@@ -75,6 +94,17 @@ export function ApplyForm({
   const consentRef = useRef<HTMLInputElement>(null);
 
   const bySlug = useMemo(() => new Map(options.restaurants.map((r) => [r.slug, r])), [options.restaurants]);
+  // 고른 조합 요약: 숙소·박 수는 패키지에서, 저녁은 지금 고른 식당 기준
+  const comboText = (() => {
+    if (!combo) return null;
+    const dinners = restaurants.flatMap((s) => {
+      const r = bySlug.get(s);
+      return r ? [{ name: r.name, stars: r.stars }] : [];
+    });
+    const q = quote(options.pricing, { stay: combo.stay, nights: combo.nights, dinners });
+    const stayLabel = options.pricing.stays.find((o) => o.id === combo.stay)?.label ?? "";
+    return `${stayLabel} ${combo.nights}박 · 저녁 ${dinners.length}회 · 예상 ${euro(q.total)}(예시)`;
+  })();
 
   const validate = (): Errors => {
     const e: Errors = {};
@@ -97,6 +127,7 @@ export function ApplyForm({
       package: pkg || null,
       month: month || null,
       party: party || null,
+      combo,
       email: email.trim(),
     });
     setSending(false);
@@ -110,6 +141,7 @@ export function ApplyForm({
       package: options.packages.find((p) => p.slug === pkg)?.title ?? null,
       month: MONTHS.find((m) => m.value === month)?.label ?? null,
       party: PARTY.find((p) => p.value === party)?.label ?? null,
+      combo: comboText,
       email: email.trim(),
       stored: res.stored,
     };
@@ -141,7 +173,15 @@ export function ApplyForm({
           <label htmlFor={`${id}-pkg`} className={label}>
             관심 패키지 <span className="font-normal text-muted-foreground">(선택)</span>
           </label>
-          <select id={`${id}-pkg`} value={pkg} onChange={(e) => setPkg(e.target.value)} className={field}>
+          <select
+            id={`${id}-pkg`}
+            value={pkg}
+            onChange={(e) => {
+              setPkg(e.target.value);
+              setCombo(null); // 패키지를 바꾸면 넘어온 조합은 지운다
+            }}
+            className={field}
+          >
             <option value="">고르지 않음</option>
             {options.packages.map((p) => (
               <option key={p.slug} value={p.slug}>
@@ -149,6 +189,16 @@ export function ApplyForm({
               </option>
             ))}
           </select>
+          {comboText && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border border-foreground bg-muted px-4 py-3 text-sm">
+              <p>
+                <span className="font-bold">선택한 조합:</span> {comboText}
+              </p>
+              <button type="button" onClick={() => setCombo(null)} className="font-bold underline underline-offset-4 hover:text-brand">
+                지우기
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -265,6 +315,7 @@ export function ApplyForm({
         </button>
         {sendError && <p className="mt-3 text-sm font-bold text-brand">{sendError}</p>}
         <p className="mt-4 text-sm text-muted-foreground">출시 전 사전 신청 단계입니다. 결제는 없습니다.</p>
+        <p className="mt-1 text-sm text-muted-foreground">사전 신청과 출시 초기에는 여행자에게 받는 별도 수수료가 없습니다.</p>
         {!SUBMIT_ENABLED && (
           <p className="mt-1 text-sm text-muted-foreground">지금은 시연 단계라 입력하신 정보는 저장되거나 전송되지 않습니다.</p>
         )}

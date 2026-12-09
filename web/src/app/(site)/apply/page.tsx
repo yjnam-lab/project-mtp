@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { type ApplyOptions, ApplyForm, ApplyFormFromUrl } from "@/components/apply/apply-form";
 import { container, PageHeader } from "@/components/page-header";
-import { getPackages } from "@/lib/packages";
+import { PRICING, getPackages } from "@/lib/packages";
 import { getRestaurantInfos } from "@/lib/restaurants";
 
 export const metadata: Metadata = {
@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 
 const NOTES = [
   "출시 전 사전 신청 단계입니다. 결제는 없습니다.",
+  "사전 신청과 출시 초기에는 여행자에게 받는 별도 수수료가 없습니다.",
   "이메일은 출시 안내에만 씁니다. 언제든 삭제를 요청할 수 있습니다.",
   "신청은 예약이 아닙니다. 좌석과 객실은 출시 후 따로 확인합니다.",
 ];
@@ -27,6 +28,7 @@ export default function ApplyPage() {
       cuisine: r.cuisine,
     })),
     packages: getPackages().map((p) => ({ slug: p.slug, title: p.title })),
+    pricing: PRICING,
   };
 
   return (

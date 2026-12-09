@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import { container } from "@/components/page-header";
 import { SaveButton } from "@/components/site/save-button";
 import { DetailMap, type DetailMapData } from "@/components/restaurants/detail-map";
+import { StayCards } from "@/components/restaurants/stay-cards";
 import { PackageCard } from "@/components/packages/package-card";
-import { stays } from "@/lib/content";
 import { PACKAGES_SAMPLE, packagesWithRestaurant, toCard } from "@/lib/packages";
 import { formatCount, formatEuro, formatPct } from "@/lib/format";
-import { RADIUS_M, directionsUrl, distanceM, osmUrl, walkMinutes } from "@/lib/geo";
+import { directionsUrl, osmUrl, walkMinutes } from "@/lib/geo";
 import { arrKo, cuisineKo, starsText } from "@/lib/labels";
 import {
   type RestaurantDetail,
@@ -28,11 +28,10 @@ export async function generateMetadata({ params }: PageProps<"/restaurants/[slug
   if (!r) return { title: "식당을 찾을 수 없습니다" };
   return {
     title: `${r.name} ${starsText(r.stars)}`,
-    description: `${arrKo(r.arr)} ${r.district}의 미쉐린 ${r.stars}스타 ${cuisineKo(r.cuisine)}. 걸어갈 수 있는 반경 500m 안 4~5성 호텔 ${r.hotels}곳, 주변 에어비앤비 약 ${formatCount(r.airbnb)}곳.`,
+    description: `${arrKo(r.arr)} ${r.district}의 미쉐린 ${r.stars}스타 ${cuisineKo(r.cuisine)}. 걸어갈 수 있는 반경 500m 안 4성급 이상 호텔 ${r.hotels}곳, 에어비앤비 ${formatCount(r.airbnb)}곳.`,
   };
 }
 
-const approx = (n: number) => (n ? `약 ${formatCount(n)}곳` : "0곳");
 const walk = (m: number) => (m < 30 ? "같은 건물·바로 옆" : `도보 ${walkMinutes(m)}분 · ${Math.round(m / 10) * 10}m`);
 
 export default async function RestaurantPage({ params }: PageProps<"/restaurants/[slug]">) {
@@ -43,26 +42,21 @@ export default async function RestaurantPage({ params }: PageProps<"/restaurants
   const gap = isSupplyGap(r);
   const alt = gap ? nearestWellSupplied(r) : undefined;
   const d = r.districtInfo;
-  const nearestHotel = r.nearbyHotels[0];
   const mapData: DetailMapData = {
     center: { lng: r.lng, lat: r.lat, name: r.name },
     hotels: r.nearbyHotels.map(({ lng, lat, stars }) => ({ lng, lat, stars })),
     stars: r.nearbyStars.map(({ slug, name, stars, lng, lat }) => ({ slug, name, stars, lng, lat })),
     grid: r.grid,
   };
-  // 팀 데이터(stays.json)가 들어오면 반경 안 추천 숙소를 카드로 보여 준다
-  const near = <T extends { lng: number; lat: number }>(x: T) => distanceM(r.lng, r.lat, x.lng, x.lat) <= RADIUS_M;
-  const pickedAirbnb = stays.airbnb.filter((a) => a.pick && near(a));
-  const namedHotels = stays.hotels.filter(near);
   const relatedPackages = packagesWithRestaurant(r.slug);
 
   const facts = [
-    { label: "4~5성 호텔", value: `${r.hotels}곳`, note: `그중 5성 ${r.hotels5}곳` },
-    { label: "주변 에어비앤비(전체)", value: approx(r.airbnb), note: "추천 기준 적용 전" },
+    { label: "4성급 이상 호텔", value: `${r.hotels}곳`, note: `그중 5성 ${r.hotels5}곳` },
+    { label: "500m 안 에어비앤비", value: `${formatCount(r.airbnb)}곳`, note: "2인 이상, 1박 가격이 있는 숙소" },
     { label: "다른 별 식당", value: `${r.others}곳`, note: "같은 반경 안" },
-    r.airbnb
-      ? { label: "에어비앤비 1박 추정", value: formatEuro(r.priceEstimate), note: "집 전체·2인 기준, 추정치" }
-      : { label: "에어비앤비 1박 추정", value: "—", note: "주변에 숙소가 없어 추정하지 않음" },
+    r.airbnbMedian !== null
+      ? { label: "에어비앤비 1박 중앙값", value: formatEuro(r.airbnbMedian), note: "500m 안 숙소, 객실 유형 섞임" }
+      : { label: "에어비앤비 1박 중앙값", value: "—", note: "500m 안에 숙소가 없습니다" },
   ];
 
   return (
@@ -233,71 +227,17 @@ export default async function RestaurantPage({ params }: PageProps<"/restaurants
           <p className="text-sm font-bold text-brand">식당 옆 숙소</p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">{r.name}에서 걸어갈 수 있는 숙소</h2>
           <p className="mt-3 text-muted-foreground">
-            반경 500m 안 · 4~5성 호텔 {r.hotels}곳 · 주변 에어비앤비 {approx(r.airbnb)}(전체) · 다른 별 식당{" "}
-            {r.others}곳
+            반경 500m 안 · 4성급 이상 호텔 {r.hotels}곳 · 에어비앤비 {formatCount(r.airbnb)}곳 · 가까운 순으로 최대 6곳씩 보여
+            드립니다.
           </p>
 
-          {gap ? (
-            <SupplyGap r={r} alt={alt} />
-          ) : pickedAirbnb.length || namedHotels.length ? (
-            <ul className="mt-8 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
-              {namedHotels.slice(0, 4).map((h) => (
-                <li key={`${h.name}-${h.lng}`} className="bg-background p-6">
-                  <p className="text-xs font-bold text-muted-foreground">호텔 · {h.stars}성</p>
-                  <p className="mt-2 text-lg font-bold">{h.name}</p>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {r.name}까지 {walk(distanceM(r.lng, r.lat, h.lng, h.lat))}
-                  </p>
-                </li>
-              ))}
-              {pickedAirbnb.slice(0, 4).map((a, i) => (
-                <li key={`a-${i}`} className="bg-background p-6">
-                  <p className="text-xs font-bold text-muted-foreground">
-                    에어비앤비 · {a.room === "Entire home/apt" ? "집 전체" : a.room === "Private room" ? "개인실" : "호텔 객실"}
-                  </p>
-                  <p className="mt-2 text-lg font-bold tabular-nums">{formatEuro(a.price)} / 1박</p>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {r.name}까지 {walk(distanceM(r.lng, r.lat, a.lng, a.lat))} · 최대 {a.accommodates}명
-                  </p>
-                  <p className="mt-2 text-xs font-bold">같은 조건 숙소보다 합리적</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <>
-              <div className="mt-8 grid gap-px bg-border md:grid-cols-2">
-                <div className="bg-background p-6 md:p-8">
-                  <p className="text-sm font-bold text-muted-foreground">호텔 · Atout France 4~5성</p>
-                  <p className="mt-3 text-4xl font-bold tracking-tight tabular-nums">{r.hotels}곳</p>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    5성 {r.hotels5}곳 · 4성 {r.hotels - r.hotels5}곳
-                    {nearestHotel && <> · 가장 가까운 곳 {walk(nearestHotel.distance)}</>}
-                  </p>
-                </div>
-                <div className="bg-background p-6 md:p-8">
-                  <p className="text-sm font-bold text-muted-foreground">에어비앤비 · 전체 숙소(추천 기준 적용 전)</p>
-                  <p className="mt-3 text-4xl font-bold tracking-tight tabular-nums">약 {formatCount(r.airbnb)}곳</p>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    이 위치 집 전체·2인 1박 추정 {formatEuro(r.priceEstimate)} (같은 구·같은 조건 숙소로 계산한 추정치)
-                  </p>
-                </div>
-              </div>
-              <div className="mt-6 flex flex-col gap-4 border border-dashed border-input bg-background p-6 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <p className="font-bold">추천 숙소 목록을 준비하고 있습니다</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    출시되면 이 자리에서 호텔 이름과 가격, 추천 기준을 충족한 에어비앤비를 보여 드립니다.
-                  </p>
-                </div>
-                <Link
-                  href="/how-we-pick"
-                  className="shrink-0 text-sm font-bold underline underline-offset-4 hover:text-brand"
-                >
-                  추천 기준 보기 →
-                </Link>
-              </div>
-            </>
-          )}
+          {gap && <SupplyGap r={r} alt={alt} />}
+          <StayCards hotels={r.stayHotels} hotelCount={r.hotels} airbnb={r.stayAirbnb} airbnbCount={r.airbnb} />
+          <p className="mt-6">
+            <Link href="/how-we-pick" className="text-sm font-bold underline underline-offset-4 hover:text-brand">
+              추천 기준 보기 →
+            </Link>
+          </p>
 
           {/* 패키지 자리 */}
           <div className="mt-10 border-t border-border pt-8">
@@ -346,10 +286,9 @@ export default async function RestaurantPage({ params }: PageProps<"/restaurants
         <ul className="grid gap-1.5">
           <li>· 거리와 도보 시간은 식당 좌표에서 잰 직선거리 기준입니다(분당 80m).</li>
           <li>
-            · 주변 에어비앤비 수는 반경 안 전체 숙소를 150m 격자 칸 중심 기준으로 센 대략적인 값입니다(숙소가 1~2곳인 칸은 원자료에서
-            빠져 있어 실제보다 조금 적을 수 있습니다). 추천 숙소 수가 아닙니다.
+            · 에어비앤비 수와 1박 중앙값은 Inside Airbnb 파리 데이터에서 2인 이상·1박 가격이 있는 숙소를 센 값입니다. 날짜에 따라 실제
+            가격은 달라집니다.
           </li>
-          <li>· 1박 추정치는 Inside Airbnb 파리 숙소로 학습한 가격 모델의 추정치이며, 실제 가격과 다를 수 있습니다.</li>
           <li>· 식당과 숙소는 예시이며 제휴 관계를 뜻하지 않습니다.</li>
         </ul>
       </section>
@@ -366,14 +305,14 @@ function SupplyGap({ r, alt }: { r: RestaurantDetail; alt: ReturnType<typeof nea
           추천 숙소 부족
         </p>
         <p className="mt-3 text-lg font-bold leading-snug">
-          {r.name} 근처에는 걸어갈 수 있는 4~5성 호텔이 {r.hotels ? `${r.hotels}곳뿐입니다` : "없습니다"}.
+          {r.name} 근처에는 걸어갈 수 있는 4성급 이상 호텔이 {r.hotels ? `${r.hotels}곳뿐입니다` : "없습니다"}.
         </p>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           {r.airbnb === 0
             ? "숲이나 공원 안처럼 주변에 숙소가 거의 없는 곳입니다. 택시나 대중교통으로 오가는 일정을 권합니다."
             : r.airbnb < 100
-              ? `주변 에어비앤비도 약 ${formatCount(r.airbnb)}곳으로 적은 편입니다. 택시나 대중교통으로 오가는 일정도 함께 고려해 보세요.`
-              : `주변 에어비앤비는 약 ${formatCount(r.airbnb)}곳(전체) 있습니다. 출시되면 추천 기준을 충족한 곳을 골라 보여 드립니다.`}
+              ? `500m 안 에어비앤비도 ${formatCount(r.airbnb)}곳으로 적은 편입니다. 택시나 대중교통으로 오가는 일정도 함께 고려해 보세요.`
+              : `500m 안 에어비앤비 ${formatCount(r.airbnb)}곳은 아래에서 볼 수 있습니다.`}
         </p>
       </div>
       {alt && (
@@ -384,7 +323,7 @@ function SupplyGap({ r, alt }: { r: RestaurantDetail; alt: ReturnType<typeof nea
             <Link href={`/restaurants/${alt.slug}`} className="font-bold underline underline-offset-4 hover:text-brand">
               {alt.name} {starsText(alt.stars)}
             </Link>
-            입니다(직선 {(alt.distance / 1000).toFixed(1)}km). 반경 500m 안에 4~5성 호텔 {alt.hotels}곳, 에어비앤비 약{" "}
+            입니다(직선 {(alt.distance / 1000).toFixed(1)}km). 반경 500m 안에 4성급 이상 호텔 {alt.hotels}곳, 에어비앤비{" "}
             {formatCount(alt.airbnb)}곳이 있습니다.
           </p>
           <Link

@@ -2,9 +2,12 @@
 import { type PackageItem, packages } from "./content";
 import { getWebData } from "./data";
 import { RADIUS_M, distanceM, gridCellCenter, walkMinutes } from "./geo";
+import { type PriceLine, type StayOptionId, quote, stayOptionFor } from "./pricing";
 import { type RestaurantInfo, findRestaurant } from "./restaurants";
 
 export const PACKAGES_SAMPLE = packages.sample;
+/** 가격 기준값(예시, 2인 기준) */
+export const PRICING = packages.pricing;
 
 export type PackageRestaurant = Pick<RestaurantInfo, "slug" | "name" | "stars" | "cuisine" | "arr" | "lng" | "lat"> & {
   /** 숙소에서 식당까지 직선거리(m) */
@@ -17,6 +20,11 @@ export type PackageView = PackageItem & {
   dinners: PackageRestaurant[];
   /** 숙소에서 가장 먼 식당까지 도보 분 */
   maxWalk: number | null;
+  /** 추천 조합의 숙소 선택지(가격 기준) */
+  stayOption: StayOptionId;
+  /** 추천 조합 가격 구성과 합계(PRICING으로 계산) */
+  breakdown: PriceLine[];
+  price_from: number;
 };
 
 /** 카드·목록용 요약(클라이언트로 넘김) */
@@ -45,11 +53,16 @@ function view(p: PackageItem): PackageView {
     }))
     .sort((a, b) => b.stars - a.stars);
   const far = dinners.map((d) => d.fromStay).filter((x): x is number => x !== null);
+  const stayOption = stayOptionFor(p.stay);
+  const q = quote(PRICING, { stay: stayOption, nights: p.nights, dinners });
   return {
     ...p,
-    guests: p.guests ?? 2,
+    guests: PRICING.guests,
     dinners,
     maxWalk: far.length ? walkMinutes(Math.max(...far)) : null,
+    stayOption,
+    breakdown: q.lines,
+    price_from: q.total,
   };
 }
 

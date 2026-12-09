@@ -4,14 +4,14 @@ import { AdminTitle, Slot } from "@/components/admin/admin-ui";
 import { container } from "@/components/page-header";
 import { arrKo, starsText } from "@/lib/labels";
 import { SUPPLY_GAP_HOTELS, getRestaurantInfos, isSupplyGap } from "@/lib/restaurants";
-import { airbnbForRestaurant, staysAirbnb } from "@/lib/stays";
+import { staysAirbnb } from "@/lib/stays";
 
 export const metadata: Metadata = { title: "공급" };
 
 export default function AdminSupply() {
-  const all = getRestaurantInfos().map((r) => ({ ...r, ab: airbnbForRestaurant(r.name)?.count_500m ?? 0 }));
-  const low = [...all].sort((a, b) => a.hotels - b.hotels || a.ab - b.ab).slice(0, 12);
-  const noAirbnb = all.filter((r) => r.ab === 0).length;
+  const all = getRestaurantInfos();
+  const low = [...all].sort((a, b) => a.hotels - b.hotels || a.airbnb - b.airbnb).slice(0, 12);
+  const noAirbnb = all.filter((r) => r.airbnb === 0).length;
   const gaps = all.filter(isSupplyGap).length;
   return (
     <div className={`${container} py-10 md:py-14`}>
@@ -42,7 +42,7 @@ export default function AdminSupply() {
                 </td>
                 <td className="py-3 pr-4">{arrKo(r.arr)}</td>
                 <td className="py-3 pr-4 text-right tabular-nums">{r.hotels}</td>
-                <td className="py-3 pr-4 text-right tabular-nums">{r.ab.toLocaleString("en-US")}</td>
+                <td className="py-3 pr-4 text-right tabular-nums">{r.airbnb.toLocaleString("en-US")}</td>
                 <td className="py-3 text-right font-bold">{isSupplyGap(r) ? <span className="text-brand">부족</span> : "보통"}</td>
               </tr>
             ))}

@@ -41,6 +41,7 @@ export function ApplyDone() {
     ? [
         { k: "식당", v: s.restaurants.length ? s.restaurants.join(", ") : "고르지 않음" },
         { k: "패키지", v: s.package ?? "고르지 않음" },
+        ...(s.combo ? [{ k: "고른 조합", v: s.combo }] : []),
         { k: "여행 시기", v: s.month ?? "고르지 않음" },
         { k: "인원", v: s.party ?? "고르지 않음" },
         { k: "이메일", v: s.email },

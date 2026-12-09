@@ -44,8 +44,8 @@ const FACTS = [
 
 const CRITERIA = [
   { title: "걸어갈 수 있는 거리", body: "식당에서 반경 500m 안의 숙소만 보여 드립니다. 저녁을 마치고 걸어서 돌아오세요." },
-  { title: "등급이 확인된 호텔", body: "프랑스 관광청(Atout France) 등급 4~5성 호텔을 먼저 보여 드립니다." },
-  { title: "같은 조건보다 합리적인 가격", body: "객실 유형과 인원이 같은 숙소와 비교해 가격이 합리적인 에어비앤비를 고릅니다." },
+  { title: "등급이 확인된 호텔", body: "프랑스 관광청(Atout France) 등급 4성급 이상 호텔을 먼저 보여 드립니다." },
+  { title: "가까운 순으로 6곳씩", body: "식당에서 가까운 호텔과 에어비앤비를 6곳씩 보여 드립니다. 평점과 1박 가격을 함께 비교하세요." },
 ];
 
 export default function Home() {
@@ -226,11 +226,11 @@ export default function Home() {
         </ol>
       </section>
 
-      {/* 호텔 파트너 */}
+      {/* 숙소 파트너 */}
       <section className="border-t border-border">
         <div className={`${container} flex flex-col gap-6 py-14 md:flex-row md:items-center md:justify-between`}>
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">호텔을 운영하시나요?</h2>
+            <h2 className="text-2xl font-bold tracking-tight">파리에서 숙소를 운영하시나요?</h2>
             <p className="mt-2 text-muted-foreground">식탁을 찾아 파리에 오는 여행자를, 식당 바로 옆 객실로 보내 드립니다.</p>
           </div>
           <Link

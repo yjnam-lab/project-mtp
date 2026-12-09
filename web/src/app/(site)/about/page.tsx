@@ -30,7 +30,7 @@ export default function AboutPage() {
     },
     {
       title: "식당 옆 숙소 보기",
-      body: "식당에서 반경 500m, 걸어서 6분 안팎의 숙소를 보여 드립니다. 4~5성 호텔과 기준을 충족한 에어비앤비입니다.",
+      body: "식당에서 반경 500m, 걸어서 6분 안팎의 숙소를 보여 드립니다. 4성급 이상 호텔과 에어비앤비를 가까운 순으로 보여 드립니다.",
       href: "/how-we-pick",
       link: "추천 기준",
     },
@@ -98,6 +98,11 @@ export default function AboutPage() {
           <p className="mt-4 leading-relaxed text-muted-foreground">
             Paris Étoile은 출시 전 사전 신청 단계의 서비스입니다. 예약과 결제는 아직 제공하지 않습니다. 화면의 식당과 숙소는 예시이며 제휴
             관계를 뜻하지 않습니다. 미쉐린 가이드와도 관계가 없으며, 별 정보는 공개된 미쉐린 가이드 2026 선정 결과를 참고했습니다.
+          </p>
+          <h2 className="mt-10 text-xl font-bold">어디부터 시작하나요</h2>
+          <p className="mt-4 leading-relaxed text-muted-foreground">
+            별 식당이 가장 촘촘하게 모인 동네(숙소 반경 500m 안에 별 식당이 6곳 이상인 곳)부터 시작합니다. 이후 별 식당이 3~5곳인 동네로
+            넓히고, 그다음 다른 미식 도시로 갑니다.
           </p>
         </div>
         <div>

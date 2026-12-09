@@ -2,6 +2,7 @@
 // 숫자는 화면 코드가 아니라 이 파일들에서 읽는다. 팀원이 숫자를 주면 파일만 바꾼다.
 import packagesRaw from "../../public/data/packages.json";
 import staysRaw from "../../public/data/stays.json";
+import type { Pricing } from "./pricing";
 
 /** 추천 에어비앤비(좌표 기준, 실제 숙소 이름·사진 없음) */
 export type StayAirbnb = {
@@ -31,9 +32,6 @@ export type StayHotel = {
 
 export type StaysFile = { sample: boolean; updated: string | null; airbnb: StayAirbnb[]; hotels: StayHotel[] };
 
-/** 가격 항목의 근거: estimate = 공개 데이터 기반 추정치, example = 예시 값 */
-export type PriceBasis = "estimate" | "example";
-
 export type PackageItem = {
   slug: string;
   title: string;
@@ -46,9 +44,6 @@ export type PackageItem = {
   guests?: number;
   /** 숙소: 좌표는 지도용. 실제 Airbnb 숙소 이름은 넣지 않는다 */
   stay?: { type: "hotel" | "airbnb"; label: string; stars: number | null; lng: number; lat: number };
-  /** 기준 인원 총액(€) */
-  price_from: number | null;
-  breakdown?: { label: string; amount: number; basis: PriceBasis }[];
   summary: string;
   itinerary?: { day: string; title: string; body: string }[];
   includes?: string[];
@@ -58,7 +53,8 @@ export type PackageItem = {
   /** 사진 출처 표기 */
   image_credit?: string;
 };
-export type PackagesFile = { sample: boolean; packages: PackageItem[] };
+/** 가격은 파일에 저장하지 않고 pricing 기준값으로 계산한다(lib/pricing.ts) */
+export type PackagesFile = { sample: boolean; pricing: Pricing; packages: PackageItem[] };
 
 export const stays = staysRaw as unknown as StaysFile;
 export const packages = packagesRaw as unknown as PackagesFile;

@@ -1,6 +1,6 @@
 "use client";
 
-// 여행자 화면 공통 헤더: 메인 메뉴 4개 + 오른쪽 보조(호텔 파트너 · 사전 신청)
+// 여행자 화면 공통 헤더: 메인 메뉴 4개 + 오른쪽 보조(숙소 파트너 · 사전 신청)
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -70,7 +70,7 @@ export function SiteHeader() {
             aria-current={isCurrent(path, "/partners") ? "page" : undefined}
             className="hidden text-sm font-bold text-background/70 hover:text-background lg:inline"
           >
-            호텔 파트너
+            숙소 파트너
           </Link>
           <Link
             href="/apply"
@@ -99,7 +99,7 @@ export function SiteHeader() {
       {open && (
         <nav id="mobile-menu" aria-label="주 메뉴" className="border-t border-background/15 lg:hidden">
           <ul className={`${container} grid py-2`}>
-            {[...MAIN_NAV, { href: "/partners", label: "호텔 파트너" }, { href: "/saved", label: "찜한 목록" }].map((n) => (
+            {[...MAIN_NAV, { href: "/partners", label: "숙소 파트너" }, { href: "/saved", label: "찜한 목록" }].map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}

@@ -45,8 +45,8 @@ export function RestaurantCard({
             <dd className="mt-0.5 text-base font-bold tabular-nums">{r.hotels}곳</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">주변 에어비앤비</dt>
-            <dd className="mt-0.5 text-base font-bold tabular-nums">{r.airbnb ? `약 ${r.airbnb.toLocaleString("en-US")}곳` : "0곳"}</dd>
+            <dt className="text-muted-foreground">에어비앤비</dt>
+            <dd className="mt-0.5 text-base font-bold tabular-nums">{r.airbnb.toLocaleString("en-US")}곳</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">다른 별 식당</dt>

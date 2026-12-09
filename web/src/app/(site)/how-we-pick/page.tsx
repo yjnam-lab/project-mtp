@@ -4,11 +4,11 @@ import { container, PageHeader } from "@/components/page-header";
 import { getWebData } from "@/lib/data";
 import { formatPct } from "@/lib/format";
 import { RADIUS_M, WALK_M_PER_MIN } from "@/lib/geo";
-import { SUPPLY_GAP_HOTELS, getRestaurantInfos, isSupplyGap } from "@/lib/restaurants";
+import { STAYS_PER_RESTAURANT, SUPPLY_GAP_HOTELS, getRestaurantInfos, isSupplyGap } from "@/lib/restaurants";
 
 export const metadata: Metadata = {
   title: "추천 기준",
-  description: "식당에서 걸어갈 수 있는 곳만 고릅니다. 반경 500m, 4~5성 호텔, 같은 조건과 비교한 에어비앤비.",
+  description: "식당에서 걸어갈 수 있는 곳만 고릅니다. 반경 500m, 4성급 이상 호텔과 에어비앤비, 가까운 순으로 6곳씩.",
 };
 
 export default function HowWePickPage() {
@@ -27,16 +27,16 @@ export default function HowWePickPage() {
       note: `별 식당 하나 옆에는 4~5성 호텔이 보통 ${medianHotels}곳(중앙값) 있습니다.`,
     },
     {
-      big: "4–5★",
-      title: "호텔은 4~5성",
-      body: "프랑스 관광청(Atout France) 등급 4~5성 호텔을 추천합니다.",
+      big: "4★+",
+      title: "호텔은 4성급 이상",
+      body: "프랑스 관광청(Atout France) 등급 4성급 이상 호텔을 추천합니다.",
       note: `파리 5성 호텔의 ${formatPct(w.five.share)}가 별 식당 ${RADIUS_M}m 안에 있습니다.`,
     },
     {
-      big: "=",
-      title: "에어비앤비는 같은 조건과 비교",
-      body: "같은 동네, 같은 객실 유형·인원의 숙소와 가격을 비교하고, 후기를 함께 봅니다.",
-      note: "세부 기준은 출시 전에 이 화면에 공개합니다.",
+      big: `${STAYS_PER_RESTAURANT}`,
+      title: `가까운 순으로 ${STAYS_PER_RESTAURANT}곳씩`,
+      body: `호텔과 에어비앤비를 식당에서 가까운 순으로 최대 ${STAYS_PER_RESTAURANT}곳씩 보여 드립니다. 에어비앤비는 2인 이상 묵을 수 있고 1박 가격이 있는 숙소만 셉니다.`,
+      note: "평점과 후기는 카드에 함께 보여 드리지만, 추천 순서에는 쓰지 않습니다.",
     },
   ];
 
@@ -71,7 +71,7 @@ export default function HowWePickPage() {
             </p>
             <h2 className="mt-3 text-2xl font-bold tracking-tight md:text-3xl">숙소가 부족한 곳은 그렇다고 알려 드립니다</h2>
             <p className="mt-4 leading-relaxed text-muted-foreground">
-              주변 {RADIUS_M}m에 4~5성 호텔이 {SUPPLY_GAP_HOTELS}곳 미만이면 &ldquo;추천 숙소 부족&rdquo;으로 표시하고, 가까운 대안 식당을 함께
+              주변 {RADIUS_M}m에 4성급 이상 호텔이 {SUPPLY_GAP_HOTELS}곳 미만이면 &ldquo;추천 숙소 부족&rdquo;으로 표시하고, 가까운 대안 식당을 함께
               보여 드립니다. 지금 {gaps.length}곳이 해당합니다.
             </p>
           </div>
@@ -95,7 +95,7 @@ export default function HowWePickPage() {
         <h2 className="text-xl font-bold">한계</h2>
         <ul className="mt-4 grid max-w-3xl gap-2 leading-relaxed text-muted-foreground">
           <li>· 직선거리라 실제 걷는 길은 더 길 수 있습니다.</li>
-          <li>· 1박 가격은 공개 데이터로 계산한 추정치이며, 날짜와 예약 시점에 따라 달라집니다.</li>
+          <li>· 1박 가격은 공개 데이터에 올라온 값이며, 날짜와 예약 시점에 따라 달라집니다.</li>
           <li>· 별 식당과 고급 숙소가 함께 모여 있다는 관찰이며, 한쪽이 다른 쪽의 원인이라는 뜻은 아닙니다.</li>
         </ul>
         <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm font-bold">
