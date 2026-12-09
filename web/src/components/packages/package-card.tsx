@@ -10,11 +10,25 @@ import type { PackageCardData } from "@/lib/packages";
 import { track } from "@/lib/track";
 
 /** 사진이 들어오기 전: Noir 글자 블록(큰 구 번호) */
-export function PackageVisual({ p, sample, className = "" }: { p: Pick<PackageCardData, "arr" | "image" | "title">; sample: boolean; className?: string }) {
+/** 사진(packages.json의 image)이 있으면 사진 + 출처(image_credit), 없으면 글자 블록 */
+export function PackageVisual({
+  p,
+  sample,
+  className = "",
+}: {
+  p: Pick<PackageCardData, "arr" | "image" | "title" | "image_credit">;
+  sample: boolean;
+  className?: string;
+}) {
   return (
     <div className={`relative overflow-hidden bg-foreground text-background ${className}`}>
       {p.image ? (
-        <Image src={p.image} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
+        <>
+          <Image src={p.image} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
+          {p.image_credit && (
+            <span className="absolute right-2 bottom-2 bg-foreground/70 px-1.5 py-0.5 text-[10px] text-background">{p.image_credit}</span>
+          )}
+        </>
       ) : (
         <div className="flex h-full flex-col justify-between p-5" aria-hidden="true">
           <span className="block h-1 w-8 bg-brand" />

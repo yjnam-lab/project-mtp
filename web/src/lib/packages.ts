@@ -30,7 +30,7 @@ export type PackageView = PackageItem & {
 /** 카드·목록용 요약(클라이언트로 넘김) */
 export type PackageCardData = Pick<
   PackageView,
-  "slug" | "title" | "subtitle" | "arr" | "nights" | "guests" | "price_from" | "maxWalk" | "image"
+  "slug" | "title" | "subtitle" | "arr" | "nights" | "guests" | "price_from" | "maxWalk" | "image" | "image_credit"
 > & {
   stayLabel: string | null;
   dinners: { slug: string; name: string; stars: number }[];
@@ -95,6 +95,7 @@ export function toCard(p: PackageView): PackageCardData {
     price_from: p.price_from,
     maxWalk: p.maxWalk,
     image: p.image,
+    image_credit: p.image_credit,
     stayLabel: p.stay?.label ?? null,
     dinners: p.dinners.map(({ slug, name, stars }) => ({ slug, name, stars })),
   };

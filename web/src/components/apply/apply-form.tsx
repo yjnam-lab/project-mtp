@@ -103,7 +103,8 @@ export function ApplyForm({
     });
     const q = quote(options.pricing, { stay: combo.stay, nights: combo.nights, dinners });
     const stayLabel = options.pricing.stays.find((o) => o.id === combo.stay)?.label ?? "";
-    return `${stayLabel} ${combo.nights}박 · 저녁 ${dinners.length}회 · 예상 ${euro(q.total)}(예시)`;
+    const dinnerText = dinners.length ? `저녁 ${dinners.length}회` : "저녁 미포함";
+    return `${stayLabel} ${combo.nights}박 · ${dinnerText} · 예상 ${euro(q.total)}(예시)`;
   })();
 
   const validate = (): Errors => {

@@ -38,7 +38,7 @@ export default function AdminUnitEconomics() {
         />
       </div>
 
-      <div className="mt-16 grid gap-12 lg:grid-cols-2">
+      <div className="mt-16 grid gap-12 lg:grid-cols-2 [&>*]:min-w-0">
         {/* 직접 계약 vs OTA */}
         <section>
           <h2 className="text-lg font-bold">직접 계약 vs OTA 제휴</h2>

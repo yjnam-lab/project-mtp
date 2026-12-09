@@ -2,7 +2,7 @@
 // 서버에서 한 번 계산해 화면에 필요한 부분만 넘긴다.
 import { type District, type Restaurant, getRestaurants, getWebData } from "./data";
 import { RADIUS_M, distanceM, gridCellCenter, walkMinutes } from "./geo";
-import { type AirbnbListing, airbnbForRestaurant, staysAirbnb } from "./stays";
+import { type AirbnbListing, airbnbForRestaurant, hotelNameAt, staysAirbnb } from "./stays";
 
 /** "Alléno Paris au Pavillon Ledoyen" → "alleno-paris-au-pavillon-ledoyen" */
 export function slugify(name: string): string {
@@ -41,6 +41,8 @@ export type StayAirbnbCard = Pick<AirbnbListing, "room_type" | "accommodates" | 
 export const STAYS_PER_RESTAURANT = 6;
 
 export type NearbyHotel = { lng: number; lat: number; stars: number; distance: number };
+/** 추천 호텔 카드: 이름 목록(stays-hotels.json)에서 맞는 이름이 있으면 name */
+export type StayHotelCard = NearbyHotel & { name: string | null };
 export type NearbyStar = Pick<RestaurantInfo, "slug" | "name" | "stars" | "cuisine" | "lng" | "lat"> & { distance: number };
 export type GridNear = { gx: number; gy: number; n: number };
 
@@ -53,8 +55,8 @@ export type RestaurantDetail = RestaurantInfo & {
   grid: GridNear[];
   /** 반경 500m 안 에어비앤비 1박 중앙값(표시 가능 숙소, 객실 유형 섞임). 숙소가 없으면 null */
   airbnbMedian: number | null;
-  /** 추천 호텔: 4~5성 가까운 순 최대 6곳(이름 없음) */
-  stayHotels: NearbyHotel[];
+  /** 추천 호텔: 4~5성 가까운 순 최대 6곳(이름은 목록에 있을 때만) */
+  stayHotels: StayHotelCard[];
   /** 추천 에어비앤비: 가까운 순 최대 6곳 */
   stayAirbnb: StayAirbnbCard[];
   districtInfo: District | undefined;
@@ -145,7 +147,9 @@ export function getRestaurantDetail(slug: string): RestaurantDetail | undefined 
     nearbyStars,
     grid,
     airbnbMedian: ab && ab.count_500m > 0 ? ab.nightly_median_500m : null,
-    stayHotels: nearbyHotels.slice(0, STAYS_PER_RESTAURANT),
+    stayHotels: nearbyHotels
+      .slice(0, STAYS_PER_RESTAURANT)
+      .map((h) => ({ ...h, name: hotelNameAt(h.lng, h.lat, h.stars)?.name ?? null })),
     stayAirbnb,
     districtInfo,
   };

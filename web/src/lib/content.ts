@@ -1,36 +1,7 @@
 // 팀 자료가 들어오는 데이터 파일(web/public/data/*.json) 타입과 읽기. 운영 콘솔 숫자는 model.json(lib/model.ts).
 // 숫자는 화면 코드가 아니라 이 파일들에서 읽는다. 팀원이 숫자를 주면 파일만 바꾼다.
 import packagesRaw from "../../public/data/packages.json";
-import staysRaw from "../../public/data/stays.json";
 import type { Pricing } from "./pricing";
-
-/** 추천 에어비앤비(좌표 기준, 실제 숙소 이름·사진 없음) */
-export type StayAirbnb = {
-  lng: number;
-  lat: number;
-  price: number; // 1박(€)
-  room: "Entire home/apt" | "Private room" | "Hotel room";
-  accommodates: number;
-  bedrooms: number;
-  rating: number | null;
-  reviews: number | null;
-  arr: number;
-  /** 추천 기준 충족 여부 */
-  pick: boolean;
-};
-
-/** 호텔(Atout France 등급 숙박시설) */
-export type StayHotel = {
-  name: string;
-  stars: number;
-  lng: number;
-  lat: number;
-  address: string | null;
-  rooms: number | null;
-  website: string | null;
-};
-
-export type StaysFile = { sample: boolean; updated: string | null; airbnb: StayAirbnb[]; hotels: StayHotel[] };
 
 export type PackageItem = {
   slug: string;
@@ -56,5 +27,4 @@ export type PackageItem = {
 /** 가격은 파일에 저장하지 않고 pricing 기준값으로 계산한다(lib/pricing.ts) */
 export type PackagesFile = { sample: boolean; pricing: Pricing; packages: PackageItem[] };
 
-export const stays = staysRaw as unknown as StaysFile;
 export const packages = packagesRaw as unknown as PackagesFile;

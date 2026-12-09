@@ -1,8 +1,8 @@
-// 식당 옆 추천 숙소 두 줄: 4성급 이상 호텔(이름 없음) / 에어비앤비(stays-airbnb.json). 가까운 순 최대 6곳씩.
+// 식당 옆 추천 숙소 두 줄: 4성급 이상 호텔(이름은 stays-hotels.json에 있을 때만) / 에어비앤비(stays-airbnb.json). 가까운 순 최대 6곳씩.
 // 숙소 이름·사진은 쓰지 않는다(규칙). 사진 자리는 아이콘
 import { formatEuro } from "@/lib/format";
 import { walkMinutes } from "@/lib/geo";
-import type { NearbyHotel, StayAirbnbCard } from "@/lib/restaurants";
+import type { StayAirbnbCard, StayHotelCard } from "@/lib/restaurants";
 
 const ROOM: Record<StayAirbnbCard["room_type"], string> = {
   "Entire home/apt": "집 전체",
@@ -51,7 +51,7 @@ export function StayCards({
   airbnb,
   airbnbCount,
 }: {
-  hotels: NearbyHotel[];
+  hotels: StayHotelCard[];
   hotelCount: number;
   airbnb: StayAirbnbCard[];
   airbnbCount: number;
@@ -61,7 +61,11 @@ export function StayCards({
       <Row
         title="4성급 이상 호텔"
         sub={hotelCount ? `가까운 순 · 500m 안 ${hotelCount}곳 중 ${hotels.length}곳` : "가까운 순"}
-        note="호텔 이름과 객실 가격은 출시 때 공개합니다. 지금은 위치와 등급만 보여 드립니다."
+        note={
+          hotels.some((h) => h.name)
+            ? "객실 가격은 출시 때 공개합니다. 호텔은 예시이며 제휴 관계를 뜻하지 않습니다."
+            : "호텔 이름과 객실 가격은 출시 때 공개합니다. 지금은 위치와 등급만 보여 드립니다."
+        }
       >
         {hotels.length ? (
           <ul className={grid}>
@@ -69,7 +73,14 @@ export function StayCards({
               <li key={`${h.lng}-${h.lat}-${i}`} className="bg-background">
                 <Icon kind="hotel" />
                 <div className="p-4">
-                  <p className="font-bold">{h.stars}성 호텔</p>
+                  {h.name ? (
+                    <>
+                      <p className="font-bold leading-snug">{h.name}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">{h.stars}성 호텔</p>
+                    </>
+                  ) : (
+                    <p className="font-bold">{h.stars}성 호텔</p>
+                  )}
                   <p className="mt-1 text-sm text-muted-foreground tabular-nums">직선 {Math.round(h.distance / 10) * 10}m</p>
                   <p className="text-sm text-muted-foreground tabular-nums">걸어서 약 {Math.max(1, walkMinutes(h.distance))}분</p>
                 </div>
