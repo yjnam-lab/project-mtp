@@ -1,8 +1,10 @@
 // 식당 옆 추천 숙소 두 줄: 4성급 이상 호텔(이름은 stays-hotels.json에 있을 때만) / 에어비앤비(stays-airbnb.json). 가까운 순 최대 6곳씩.
-// 숙소 이름·사진은 쓰지 않는다(규칙). 사진 자리는 아이콘
+// 숙소 이름·실제 사진은 쓰지 않는다(규칙). 사진 자리는 AI 생성 예시 사진(web/public/stays/)
+import Image from "next/image";
 import { formatEuro } from "@/lib/format";
 import { walkMinutes } from "@/lib/geo";
 import type { StayAirbnbCard, StayHotelCard } from "@/lib/restaurants";
+import { assignStayPhotos, hotelPhotoId } from "@/lib/stay-photos";
 
 const ROOM: Record<StayAirbnbCard["room_type"], string> = {
   "Entire home/apt": "집 전체",
@@ -10,22 +12,12 @@ const ROOM: Record<StayAirbnbCard["room_type"], string> = {
   "Hotel room": "호텔 객실",
 };
 
-function Icon({ kind }: { kind: "hotel" | "home" }) {
+/** 숙소 예시 사진(4:3, 잘라 채움) + 왼쪽 아래 "예시 이미지" 표시. 배정 규칙은 lib/stay-photos.ts */
+function Photo({ src }: { src: string }) {
   return (
-    <div className="flex aspect-[4/3] items-center justify-center bg-muted text-muted-foreground" aria-hidden="true">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3">
-        {kind === "hotel" ? (
-          <>
-            <path d="M5 21V4h14v17" />
-            <path d="M3 21h18M9 8h2M13 8h2M9 12h2M13 12h2M10 21v-4h4v4" />
-          </>
-        ) : (
-          <>
-            <path d="M4 11 12 4l8 7" />
-            <path d="M6 9.5V20h12V9.5M10 20v-5h4v5" />
-          </>
-        )}
-      </svg>
+    <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+      <Image src={src} alt="" fill sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw" className="object-cover" />
+      <span className="absolute bottom-1.5 left-1.5 bg-foreground/70 px-1.5 py-0.5 text-[10px] text-background">예시 이미지</span>
     </div>
   );
 }
@@ -56,6 +48,10 @@ export function StayCards({
   airbnb: StayAirbnbCard[];
   airbnbCount: number;
 }) {
+  const hotelPhotos = assignStayPhotos(
+    hotels.map((h) => ({ kind: h.stars >= 5 ? "hotel5" : "hotel4", id: hotelPhotoId(h.lng, h.lat) })),
+  );
+  const airbnbPhotos = assignStayPhotos(airbnb.map((a) => ({ kind: "apt", id: a.id })));
   return (
     <>
       <Row
@@ -71,7 +67,7 @@ export function StayCards({
           <ul className={grid}>
             {hotels.map((h, i) => (
               <li key={`${h.lng}-${h.lat}-${i}`} className="bg-background">
-                <Icon kind="hotel" />
+                <Photo src={hotelPhotos[i]} />
                 <div className="p-4">
                   {h.name ? (
                     <>
@@ -101,9 +97,9 @@ export function StayCards({
           note="숙소 이름과 사진은 출시 때 보여 드립니다. 위치는 원자료에서 약 150m 안으로 흐려져 있어 거리와 걷는 시간은 대략값입니다."
         >
           <ul className={grid}>
-            {airbnb.map((a) => (
+            {airbnb.map((a, i) => (
               <li key={a.id} className="bg-background">
-                <Icon kind="home" />
+                <Photo src={airbnbPhotos[i]} />
                 <div className="p-4">
                   <p className="font-bold">{ROOM[a.room_type]}</p>
                   <p className="mt-1 text-sm text-muted-foreground">

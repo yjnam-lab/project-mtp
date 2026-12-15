@@ -79,7 +79,8 @@
         "식당의 음료·추가 주문",
         "도시 관광세"
       ],
-      "image": null
+      "image": "/packages/pkg-8e.jpg",
+      "image_credit": "AI 생성"
     },
     {
       "slug": "tour-eiffel-deux-tables",
@@ -126,7 +127,8 @@
         "식당의 음료·추가 주문",
         "청소비·도시 관광세"
       ],
-      "image": null
+      "image": "/packages/pkg-7e.jpg",
+      "image_credit": "AI 생성"
     },
     {
       "slug": "louvre-trois-soirs",
@@ -179,7 +181,8 @@
         "식당의 음료·추가 주문",
         "도시 관광세"
       ],
-      "image": null
+      "image": "/packages/pkg-1er.jpg",
+      "image_credit": "AI 생성"
     }
   ]
 }
