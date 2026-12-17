@@ -119,7 +119,7 @@ export function ProjectionView({
           <div className="bg-background p-5">
             <dt className="text-sm font-bold text-muted-foreground">손익분기 예약 수</dt>
             <dd className="mt-2 text-3xl font-bold tabular-nums">월 {n(s.breakeven_bookings_per_month)}건</dd>
-            <dd className="mt-1 text-xs text-muted-foreground">1건당 공헌이익 €{s.contribution_per_booking}로 고정비를 갚는 수</dd>
+            <dd className="mt-1 text-xs text-muted-foreground">1건당 공헌이익 €{id === "base" ? Math.round(s.contribution_per_booking) : s.contribution_per_booking}로 고정비를 갚는 수</dd>
           </div>
           <div className="bg-background p-5">
             <dt className="text-sm font-bold text-muted-foreground">시장 점유율로 보면</dt>

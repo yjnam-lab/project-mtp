@@ -41,6 +41,8 @@ export function UnitEconomicsView({
     restaurant: x.restaurant_commission / x.dining,
   });
   const r = rateOf(u);
+  // 덱(최종)은 기본 시나리오 공헌이익을 정수(€95)로 씀. 데이터(95.22)는 그대로, 표기만 맞춤
+  const contribution = mode === "base" ? Math.round(u.contribution) : u.contribution;
   const label = (x: UnitEconomics, guest: number) => {
     const k = rateOf(x);
     return `숙소 ${pct(k.stay)} · 식당 ${pct(k.restaurant)} · 여행자 ${pct(guest)}`;
@@ -63,7 +65,7 @@ export function UnitEconomicsView({
       kind: "minus" as const,
       note: `CAC €${rates.cac} × 신규 ${pct(rates.newShare)}`,
     },
-    { label: "공헌이익", value: u.contribution, kind: "result" as const },
+    { label: "공헌이익", value: contribution, kind: "result" as const },
   ];
 
   return (
@@ -121,7 +123,7 @@ export function UnitEconomicsView({
 
       {/* 2. 매출 → 공헌이익 */}
       <section className="mt-14">
-        <h2 className="text-lg font-bold">매출 {eur(u.revenue)}에서 변동비를 빼면 1건당 {eur(u.contribution)}이 남습니다</h2>
+        <h2 className="text-lg font-bold">매출 {eur(u.revenue)}에서 변동비를 빼면 1건당 {eur(contribution)}이 남습니다</h2>
         <p className="mt-1 text-sm text-muted-foreground">공헌이익 = 고정비(인건비·사무실 등)를 갚는 데 쓰는 돈</p>
         <Waterfall steps={steps} />
       </section>

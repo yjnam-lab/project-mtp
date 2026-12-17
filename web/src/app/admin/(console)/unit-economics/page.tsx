@@ -14,7 +14,8 @@ function eur(v: number) {
 export default function AdminUnitEconomics() {
   const a = model.assumptions;
   const ue = model.unit_economics;
-  const dvo = ue.direct_vs_ota;
+  // 덱(최종)은 기본 시나리오 공헌이익을 정수(€95)로 씀. 직접 계약 막대와 CAC 결정값 줄도 같은 값이라 정수로
+  const dvo = { direct: Math.round(ue.direct_vs_ota.direct), ota: ue.direct_vs_ota.ota };
   const maxDvo = Math.max(dvo.direct, dvo.ota);
   return (
     <div className={`${container} py-10 md:py-14`}>
@@ -86,7 +87,7 @@ export default function AdminUnitEconomics() {
                     </td>
                     <td className="py-3 pr-4 text-right tabular-nums">{eur(r.marketing_per_booking)}</td>
                     <td className={`py-3 pr-4 text-right tabular-nums ${r.contribution_per_booking < 0 ? "text-brand" : ""}`}>
-                      {eur(r.contribution_per_booking)}
+                      {eur(r.cac === a.cac ? Math.round(r.contribution_per_booking) : r.contribution_per_booking)}
                     </td>
                     <td className="py-3 text-right tabular-nums">
                       {r.breakeven_bookings_per_month === null ? (
