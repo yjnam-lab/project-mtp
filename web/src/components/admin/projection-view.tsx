@@ -34,6 +34,10 @@ export function ProjectionView({
   const s = scenarios.find((x) => x.id === id) ?? scenarios[0];
   const rows = monthly[id];
   const gap = decided - s.funding_needed;
+  const fee = (v: number | undefined) => (v === undefined ? null : pct(v));
+  const stayFee = fee(s.commission_stay);
+  const restFee = fee(s.commission_restaurant);
+  const partners = s.partner_restaurants_y1 !== undefined && s.partner_restaurants_y2 !== undefined;
 
   return (
     <div>
@@ -52,8 +56,9 @@ export function ProjectionView({
           ))}
         </div>
         <p className="self-center text-sm text-muted-foreground">
-          {s.team} 팀 · T1 점유율 1년차 {pct(s.share_y1, 2)} → 2년차 {pct(s.share_y2, 0)} · 여행자 수수료{" "}
-          {pct(s.guest_fee, 0)}
+          {s.team} 팀 · T1 점유율 1년차 {pct(s.share_y1, 2)} → 2년차 {pct(s.share_y2)} · 수수료{" "}
+          {stayFee && restFee && <>숙소 {stayFee} · 식당 {restFee} · </>}
+          여행자 {pct(s.guest_fee)}
         </p>
       </div>
 
@@ -85,6 +90,11 @@ export function ProjectionView({
           </tbody>
         </table>
       </div>
+      {partners && (
+        <p className="mt-3 text-sm">
+          제휴 별 식당(엑셀 계획) <b className="tabular-nums">1년차 {s.partner_restaurants_y1}곳 → 2년차 {s.partner_restaurants_y2}곳</b>
+        </p>
+      )}
 
       {/* 월 예약 vs 손익분기 */}
       <section className="mt-14 grid gap-8 lg:grid-cols-[1fr_18rem]">

@@ -28,7 +28,7 @@ export default function PackagesPage() {
         {PACKAGES_SAMPLE && (
           <p className="mb-8 border-l-2 border-brand pl-4 text-sm leading-relaxed text-muted-foreground">
             지금 보이는 패키지는 서비스 모습을 보여 드리기 위한 <b className="text-foreground">예시</b>입니다. 숙소 이름은 넣지 않았고,
-            가격은 예시 값과 공개 데이터 기반 추정치를 더한 것입니다. 식당과 숙소는 제휴 관계를 뜻하지 않습니다.
+            가격은 모두 예시 가격입니다. 식당과 숙소는 제휴 관계를 뜻하지 않습니다.
           </p>
         )}
         {list.length ? (

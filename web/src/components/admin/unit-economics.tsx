@@ -1,6 +1,7 @@
 "use client";
 
 // 단위 경제성: 예약 1건의 돈 흐름(결제액 나눔 → 매출에서 비용을 빼 공헌이익). 기본·낙관 전환
+// 수수료율은 시나리오마다 다르므로(엑셀 v0.3.3: 기본 12%/3%, 낙관 15%/4%) unit_economics 값에서 계산한다
 import { useState } from "react";
 import type { UnitEconomics } from "@/lib/model";
 
@@ -27,17 +28,27 @@ export function UnitEconomicsView({
 }: {
   base: UnitEconomics;
   optimistic: UnitEconomics;
-  rates: { stay: number; restaurant: number; guestOptimistic: number; paymentRefund: number; cac: number; newShare: number };
+  /** guest: 여행자 수수료율(model.json assumptions.commission.guest). 금액 기준이 결제액이 아니라 직접 씀 */
+  rates: { guest: { base: number; optimistic: number }; paymentRefund: number; cac: number; newShare: number };
 }) {
   const [mode, setMode] = useState<Mode>("base");
   const u = mode === "base" ? base : optimistic;
   const paid = u.package_gmv + u.guest_fee;
   const toStay = u.stay - u.stay_commission;
   const toRest = u.dining - u.restaurant_commission;
+  const rateOf = (x: UnitEconomics) => ({
+    stay: x.stay_commission / x.stay,
+    restaurant: x.restaurant_commission / x.dining,
+  });
+  const r = rateOf(u);
+  const label = (x: UnitEconomics, guest: number) => {
+    const k = rateOf(x);
+    return `숙소 ${pct(k.stay)} · 식당 ${pct(k.restaurant)} · 여행자 ${pct(guest)}`;
+  };
 
   const split = [
-    { label: "숙소에 지급", value: toStay, color: "#5c5c5c", note: `숙박비 ${eur(u.stay)} − 수수료 ${pct(rates.stay)}` },
-    { label: "식당에 지급", value: toRest, color: GREY, note: `식사비 ${eur(u.dining)} − 수수료 ${pct(rates.restaurant)}` },
+    { label: "숙소에 지급", value: toStay, color: "#5c5c5c", note: `숙박비 ${eur(u.stay)} − 수수료 ${pct(r.stay)}` },
+    { label: "식당에 지급", value: toRest, color: GREY, note: `식사비 ${eur(u.dining)} − 수수료 ${pct(r.restaurant)}` },
     { label: "우리 매출", value: u.revenue, color: BRAND, note: `실효 수수료율 ${pct(u.take_rate)}` },
   ];
 
@@ -57,11 +68,11 @@ export function UnitEconomicsView({
 
   return (
     <div>
-      <div role="group" aria-label="시나리오" className="inline-flex border border-foreground text-sm font-bold">
+      <div role="group" aria-label="시나리오" className="inline-flex max-w-full flex-wrap border border-foreground text-sm font-bold">
         {(
           [
-            ["base", "기본 · 보수 (여행자 수수료 0%)"],
-            ["optimistic", `낙관 (여행자 수수료 ${pct(rates.guestOptimistic)})`],
+            ["base", `기본 (${label(base, rates.guest.base)})`],
+            ["optimistic", `낙관 (${label(optimistic, rates.guest.optimistic)})`],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -69,7 +80,7 @@ export function UnitEconomicsView({
             type="button"
             aria-pressed={mode === id}
             onClick={() => setMode(id)}
-            className={`h-10 px-4 ${mode === id ? "bg-foreground text-background" : "hover:bg-muted"}`}
+            className={`min-h-10 px-4 py-2 text-left ${mode === id ? "bg-foreground text-background" : "hover:bg-muted"}`}
           >
             {label}
           </button>
@@ -84,6 +95,7 @@ export function UnitEconomicsView({
         <p className="mt-1 text-sm text-muted-foreground">
           숙박 {eur(u.stay)} + 저녁 {eur(u.dining)}
           {u.guest_fee > 0 && <> + 여행자 수수료 {eur(u.guest_fee)}</>}
+          {mode === "optimistic" && <> · 낙관은 엑셀대로 패키지 평균 결제액도 {eur(u.package_gmv)}로 다릅니다</>}
         </p>
         <div className="mt-5 flex h-14 w-full gap-[2px]" role="img" aria-label={split.map((s) => `${s.label} ${eur(s.value)}`).join(", ")}>
           {split.map((s) => (

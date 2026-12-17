@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: "개요" };
 
 function fmt(k: ModelKpi, v: number) {
   if (k.unit === "%") return formatPct(v, { digits: v < 0.05 ? 0 : 1 });
-  return formatEuroShort(v);
+  // 평균 결제액처럼 1만 유로 아래는 정수(€1,702), 큰 값은 €128k
+  return formatEuroShort(v < 10_000 ? Math.round(v) : v);
 }
 
 const DIRECTION = { up: "높을수록 좋음", down: "낮을수록 좋음", hold: "유지" } as const;
@@ -19,8 +20,8 @@ export default function AdminOverview() {
   return (
     <div className={`${container} py-10 md:py-14`}>
       <AdminTitle title="개요" sample sampleLabel={MODEL_LABEL}>
-        비즈니스 모델과 핵심 지표 5개. 실측이 아니라 12/5 팀 결정으로 계산한 목표치입니다. 숫자는{" "}
-        <code className="font-mono text-sm">public/data/model.json</code>에서 읽으며, 최종본이 오면 파일만 바꿉니다.
+        비즈니스 모델과 핵심 지표 5개. 실측이 아니라 팀 최종 기준(엑셀 v0.3.3, {model.updated})으로 계산한 목표치입니다. 숫자는{" "}
+        <code className="font-mono text-sm">public/data/model.json</code>에서 읽으며, 바뀌면 파일만 바꿉니다.
       </AdminTitle>
 
       {/* 비즈니스 모델 도식 */}

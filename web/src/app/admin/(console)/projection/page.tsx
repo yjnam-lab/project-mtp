@@ -70,7 +70,18 @@ export default function AdminProjection() {
           ))}
         </ul>
         <p className="mt-4 text-xs text-muted-foreground">
-          시나리오 짝: 보수·낙관은 소형·대형 팀, 1년차 점유율은 2년차의 1/3로 가정했습니다(최종본에서 바뀔 수 있음).
+          시나리오(엑셀 v0.3.3):{" "}
+          {model.scenarios
+            .map(
+              (s) =>
+                `${s.label} ${s.team} 팀 · 2년차 점유율 ${formatPct(s.share_y2, { digits: s.share_y2 * 100 < 2 ? 1 : 0 })}` +
+                (s.commission_stay !== undefined && s.commission_restaurant !== undefined
+                  ? ` · 수수료 ${formatPct(s.commission_stay, { digits: 0 })}/${formatPct(s.commission_restaurant, { digits: 0 })}`
+                  : "") +
+                (s.guest_fee > 0 ? ` + 여행자 ${formatPct(s.guest_fee, { digits: 0 })}` : ""),
+            )
+            .join(" / ")}
+          . 수수료는 숙소/식당, 보수·낙관은 패키지 평균 결제액도 기본과 다릅니다.
         </p>
       </section>
     </div>

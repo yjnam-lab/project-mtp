@@ -16,7 +16,7 @@ function eur(v: number, digits = 0) {
 function pct(v: number) {
   return `${Math.round(v * 1000) / 10}%`;
 }
-/** €1,014.5처럼 소수가 있으면 한 자리, 없으면 정수 */
+/** €424.8처럼 소수가 있으면 한 자리, 없으면 정수 */
 function eurAuto(v: number) {
   return eur(v, Number.isInteger(v) ? 0 : 1);
 }
@@ -71,7 +71,8 @@ export function BusinessModelDiagram({ className }: { className?: string }) {
   const u = model.unit_economics.base;
   const s = bookingSplit(u);
   const guestFee = a.commission.guest.base;
-  const stars1 = a.package.dinner_per_person_1star;
+  // 키 이름은 옛 기준(1★) 그대로지만, 12/17부터 값은 별 등급 평균 저녁 1인 가격
+  const dinnerAvg = a.package.dinner_per_person_1star;
 
   // 배치
   const traveler = { x: 80, y: 440, w: 300, h: 150 };
@@ -90,9 +91,9 @@ export function BusinessModelDiagram({ className }: { className?: string }) {
     <svg
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`비즈니스 모델: 여행자가 ${eurAuto(s.paid)}를 결제하면 숙소에 ${eur(s.toStay)}, 식당에 ${eur(
+      aria-label={`비즈니스 모델: 여행자가 ${eur(s.paid)}를 결제하면 숙소에 ${eur(s.toStay)}, 식당에 ${eur(
         s.toRestaurant,
-      )}, Paris Étoile 매출 ${eur(s.revenue)}`}
+      )}, Paris Étoile 매출 ${eur(s.revenue, 1)}`}
       className={className}
       style={{ fontFamily: "inherit" }}
     >
@@ -147,14 +148,14 @@ export function BusinessModelDiagram({ className }: { className?: string }) {
         우리 매출(예약 1건)
       </text>
       <text x={pe.x + 28} y={pe.y + 168} fontSize={64} fontWeight={800} fill={BRAND} className="tabular-nums">
-        {eur(s.revenue)}
+        {eur(s.revenue, 1)}
       </text>
       <text x={pe.x + 28} y={pe.y + 206} fontSize={19} fill="#bdbdbd">
         실효 수수료율 {pct(u.take_rate)}
       </text>
       <Box {...hotel} title="4성급 이상 호텔" />
       <Box {...host} title="에어비앤비 호스트" />
-      <Box {...rest} title="별 식당" sub="1★ 저녁 기준" />
+      <Box {...rest} title="별 식당" sub="저녁(별 등급 평균)" />
       {/* 숙소 묶음 괄호 */}
       <path
         d={`M${hotel.x - 16},${hotel.y} H${hotel.x - 26} V${host.y + host.h} H${hotel.x - 16}`}
@@ -174,10 +175,10 @@ export function BusinessModelDiagram({ className }: { className?: string }) {
         markerEnd="url(#bm-arrow)"
       />
       <text x={(traveler.x + traveler.w + pe.x) / 2} y={traveler.y + traveler.h / 2 - 22} textAnchor="middle" fontSize={34} fontWeight={800} fill={INK} className="tabular-nums">
-        {eurAuto(s.paid)}
+        {eur(s.paid)}
       </text>
       <text x={(traveler.x + traveler.w + pe.x) / 2} y={traveler.y + traveler.h / 2 + 38} textAnchor="middle" fontSize={17} fill={MUTED}>
-        숙박 {eurAuto(u.stay)} + 저녁 {eurAuto(u.dining)}
+        숙박 {eur(u.stay)} + 저녁 {eur(u.dining)}
       </text>
       <text x={(traveler.x + traveler.w + pe.x) / 2} y={traveler.y + traveler.h / 2 + 62} textAnchor="middle" fontSize={17} fill={MUTED}>
         여행자 수수료 {pct(guestFee)}
@@ -221,7 +222,7 @@ export function BusinessModelDiagram({ className }: { className?: string }) {
       {/* 바닥글 */}
       <line x1={80} x2={W - 80} y1={846} y2={846} stroke={LINE} strokeWidth={1} />
       <text x={80} y={876} fontSize={16} fill={MUTED}>
-        예약 1건 평균: {a.package.nights}박(1박 {eurAuto(a.package.nightly)}) + 1★ {a.package.guests}인 저녁(1인 {eurAuto(stars1)}).
+        예약 1건 평균: {a.package.nights}박(1박 {eurAuto(a.package.nightly)}) + {a.package.guests}인 저녁(별 등급 평균, 1인 {eurAuto(dinnerAvg)}).
         수수료 숙소·호텔 {pct(a.commission.stay)} · 식당 {pct(a.commission.restaurant)} · 여행자 {pct(guestFee)}(기본 시나리오)
       </text>
     </svg>

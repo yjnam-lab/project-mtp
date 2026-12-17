@@ -177,7 +177,12 @@ if (m) {
       err(`unit_economics.${id}: 매출 ${u.revenue} ≠ 숙소 수수료 + 식당 수수료 + 여행자 수수료(${(u.stay_commission + u.restaurant_commission + u.guest_fee).toFixed(1)})`);
     if (!near(u.revenue - u.payment_refund - u.support - u.marketing, u.contribution, 0.2))
       err(`unit_economics.${id}: 공헌이익 ${u.contribution} ≠ 매출 − 결제·환불 − 응대 − 마케팅(${(u.revenue - u.payment_refund - u.support - u.marketing).toFixed(1)})`);
-    if (a?.commission && !near(u.stay * a.commission.stay, u.stay_commission, 0.2)) warn(`unit_economics.${id}: 숙소 수수료가 숙박비 × ${a.commission.stay}와 다릅니다`);
+    // 시나리오별 수수료율(12/17 추가: 낙관 15%/4%)이 있으면 그것과, 없으면 assumptions.commission과 비교
+    const sc = (m.scenarios ?? []).find((x) => x.id === id);
+    const stayRate = isNum(sc?.commission_stay) ? sc.commission_stay : a?.commission?.stay;
+    const restRate = isNum(sc?.commission_restaurant) ? sc.commission_restaurant : a?.commission?.restaurant;
+    if (isNum(stayRate) && !near(u.stay * stayRate, u.stay_commission, 0.2)) warn(`unit_economics.${id}: 숙소 수수료가 숙박비 × ${stayRate}와 다릅니다`);
+    if (isNum(restRate) && !near(u.dining * restRate, u.restaurant_commission, 0.2)) warn(`unit_economics.${id}: 식당 수수료가 식사비 × ${restRate}와 다릅니다`);
     if (!near(u.revenue / (u.package_gmv || 1), u.take_rate, 0.002)) warn(`unit_economics.${id}: 실효 수수료율 ${u.take_rate} ≠ 매출 ÷ 결제액`);
   }
   needNums(m.unit_economics?.direct_vs_ota, ["direct", "ota"], "unit_economics.direct_vs_ota");

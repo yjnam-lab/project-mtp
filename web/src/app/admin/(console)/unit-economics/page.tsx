@@ -19,7 +19,7 @@ export default function AdminUnitEconomics() {
   return (
     <div className={`${container} py-10 md:py-14`}>
       <AdminTitle title="단위 경제성" sample sampleLabel={MODEL_LABEL}>
-        예약 1건(평균 결제액 {eur(a.package.gmv)} = {a.package.nights}박 + 1★ {a.package.guests}인 저녁)에서 누구에게 얼마가 가고, 우리에게
+        예약 1건(평균 결제액 {eur(a.package.gmv)} = {a.package.nights}박 + {a.package.guests}인 저녁, 별 등급 평균)에서 누구에게 얼마가 가고, 우리에게
         얼마가 남는지. 숫자는 <code className="font-mono text-sm">model.json · unit_economics</code>.
       </AdminTitle>
 
@@ -28,9 +28,7 @@ export default function AdminUnitEconomics() {
           base={ue.base}
           optimistic={ue.optimistic}
           rates={{
-            stay: a.commission.stay,
-            restaurant: a.commission.restaurant,
-            guestOptimistic: a.commission.guest.optimistic,
+            guest: { base: a.commission.guest.base, optimistic: a.commission.guest.optimistic },
             paymentRefund: a.payment_refund_rate,
             cac: a.cac,
             newShare: a.new_customer_share,

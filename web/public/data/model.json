@@ -1,1150 +1,1162 @@
 {
- "basis": "12/5 팀 결정 통일본 (비용·손익 모델 + KPI 가정표)",
- "updated": "2026-12-07",
- "measured": false,
- "label": "추정 · 12/5 팀 가정",
- "unit": "EUR",
- "decisions": [
-  "호텔도 처음부터 공급에 포함",
-  "추천 숙소: 별 식당 500m 안, 호텔은 4성급 이상",
-  "다이내믹 프라이싱, 평균 결제액 €1,014.5 (3박 €754.5 + 1★ 2인 저녁 €260)",
-  "수수료: 숙소·호텔 12%, 식당 3%, 여행자 0% (낙관만 3%)",
-  "T1 점유율 1년차 1% → 2년차 3%",
-  "1~2년차 T1 → 3년차 T2 → 4년차~ 다른 미식 도시",
-  "시나리오 보수·기본·낙관 = 2년차 점유율 1%·3%·5%, 기본 = 중형",
-  "조달: 중형 약 €1.5M, 24개월",
-  "CAC €40 (신규 고객 50%), 민감도 €80·€150"
- ],
- "assumptions": {
-  "package": {
-   "gmv": 1014.5,
-   "stay": 754.5,
-   "dining": 260,
-   "nights": 3,
-   "guests": 2,
-   "nightly": 251.5,
-   "dinner_per_person_1star": 130
-  },
-  "commission": {
-   "stay": 0.12,
-   "restaurant": 0.03,
-   "guest": {
-    "conservative": 0,
-    "base": 0,
-    "optimistic": 0.03
-   }
-  },
-  "cac": 40,
-  "new_customer_share": 0.5,
-  "payment_refund_rate": 0.025,
-  "support_cost_per_booking": 8,
-  "conversion_rate": 0.02,
-  "card_click_rate": 0.25,
-  "market": {
-   "sam_t1": 154985851,
-   "sam_t2": 266732148,
-   "sam_t1_t2": 421717999,
-   "t1_listings": 2223,
-   "note": "에어비앤비 기준. 호텔 공급은 아직 미포함"
-  }
- },
- "kpis": [
-  {
-   "id": "gmv",
-   "name": "월 GMV",
-   "role": "North Star",
-   "unit": "EUR/월",
-   "definition": "플랫폼에서 결제된 패키지 금액 합계 (회사 매출 아님)",
-   "formula": "월 예약 건수 × 패키지당 평균 결제액",
-   "target_y1": 129155,
-   "target_y2": 387465,
-   "target_note": "연간 평균 (기본 시나리오)",
-   "direction": "up"
-  },
-  {
-   "id": "conversion",
-   "name": "예약 전환율",
-   "unit": "%",
-   "definition": "방문자 중 (사전)예약한 비율",
-   "formula": "예약 수 ÷ 방문자 수",
-   "target_y1": 0.02,
-   "target_y2": 0.02,
-   "target_note": "가정 (실측 없음)",
-   "direction": "up"
-  },
-  {
-   "id": "avg_order",
-   "name": "패키지당 평균 결제액",
-   "unit": "EUR",
-   "definition": "예약 1건의 평균 결제 금액",
-   "formula": "결제액 합 ÷ 예약 수",
-   "target_y1": 1014.5,
-   "target_y2": 1014.5,
-   "target_note": "12/5 결정 평균값",
-   "direction": "up"
-  },
-  {
-   "id": "take_rate",
-   "name": "수수료율 (실효)",
-   "unit": "%",
-   "definition": "GMV 중 회사가 가져가는 비율",
-   "formula": "회사 매출 ÷ GMV",
-   "target_y1": 0.0969,
-   "target_y2": 0.0969,
-   "target_note": "숙소·호텔 12% + 식당 3%",
-   "direction": "hold"
-  },
-  {
-   "id": "cac",
-   "name": "가입 1명당 비용 (CAC)",
-   "unit": "EUR",
-   "definition": "신규 고객 1명을 얻는 데 든 마케팅비",
-   "formula": "마케팅비 ÷ 신규 고객 수",
-   "target_y1": 40,
-   "target_y2": 40,
-   "target_note": "12/5 결정. 민감도 €80·€150",
-   "direction": "down"
-  }
- ],
- "kpi_tree": [
-  "월 GMV = 월 방문자 × 예약 전환율 × 패키지당 평균 결제액",
-  "월 매출 = 월 GMV × 수수료율",
-  "예약 1건당 공헌이익 = 건당 매출 − 결제·환불 − 고객 응대 − CAC × 신규 비율",
-  "월 영업이익 = 예약 수 × 건당 공헌이익 − 고정비"
- ],
- "funnel_y1_monthly_base": [
-  {
-   "step": "랜딩 방문자",
-   "value": 6365,
-   "rate_from_prev": null
-  },
-  {
-   "step": "패키지 카드 클릭",
-   "value": 1591,
-   "rate_from_prev": 0.25
-  },
-  {
-   "step": "사전예약 (= 예약)",
-   "value": 127,
-   "rate_from_prev": 0.08
-  },
-  {
-   "step": "월 GMV (€)",
-   "value": 129155,
-   "rate_from_prev": null
-  }
- ],
- "scenarios": [
-  {
-   "id": "conservative",
-   "label": "보수",
-   "team": "소형",
-   "share_y1": 0.0033,
-   "share_y2": 0.01,
-   "guest_fee": 0,
-   "y1": {
-    "bookings": 509,
-    "gmv": 516620,
-    "revenue": 50078
-   },
-   "y2": {
-    "bookings": 1528,
-    "gmv": 1549859,
-    "revenue": 150235
-   },
-   "month24": {
-    "bookings": 166,
-    "gmv": 168619,
-    "revenue": 16345,
-    "operating_income": -24349
-   },
-   "contribution_per_booking": 45.0,
-   "breakeven_bookings_per_month": 708,
-   "breakeven_share_t1": 0.0556,
-   "breakeven_share_t1t2": 0.0204,
-   "breakeven_within_24m": false,
-   "max_cumulative_deficit": 750183,
-   "funding_needed": 825202
-  },
-  {
-   "id": "base",
-   "label": "기본",
-   "team": "중형",
-   "share_y1": 0.01,
-   "share_y2": 0.03,
-   "guest_fee": 0,
-   "y1": {
-    "bookings": 1528,
-    "gmv": 1549859,
-    "revenue": 150235
-   },
-   "y2": {
-    "bookings": 4583,
-    "gmv": 4649576,
-    "revenue": 450704
-   },
-   "month24": {
-    "bookings": 499,
-    "gmv": 505857,
-    "revenue": 49035,
-    "operating_income": -31523
-   },
-   "contribution_per_booking": 45.0,
-   "breakeven_bookings_per_month": 1199,
-   "breakeven_share_t1": 0.0942,
-   "breakeven_share_t1t2": 0.0346,
-   "breakeven_within_24m": false,
-   "max_cumulative_deficit": 1142950,
-   "funding_needed": 1257245
-  },
-  {
-   "id": "optimistic",
-   "label": "낙관",
-   "team": "대형",
-   "share_y1": 0.0167,
-   "share_y2": 0.05,
-   "guest_fee": 0.03,
-   "y1": {
-    "bookings": 2546,
-    "gmv": 2583098,
-    "revenue": 327884
-   },
-   "y2": {
-    "bookings": 7639,
-    "gmv": 7749293,
-    "revenue": 983652
-   },
-   "month24": {
-    "bookings": 831,
-    "gmv": 843094,
-    "revenue": 107018,
-    "operating_income": -28454
-   },
-   "contribution_per_booking": 75.4,
-   "breakeven_bookings_per_month": 1208,
-   "breakeven_share_t1": 0.0949,
-   "breakeven_share_t1t2": 0.0349,
-   "breakeven_within_24m": false,
-   "max_cumulative_deficit": 1596945,
-   "funding_needed": 1756640
-  }
- ],
- "monthly": {
-  "conservative": [
-   {
-    "month": 1,
-    "bookings": 3.5,
-    "gmv": 3588,
-    "revenue": 348,
-    "contribution": 159,
-    "fixed_costs": 31825,
-    "one_off": 8000,
-    "operating_income": -39666,
-    "cumulative_cash": -39666
-   },
-   {
-    "month": 2,
-    "bookings": 10.6,
-    "gmv": 10763,
-    "revenue": 1043,
-    "contribution": 477,
-    "fixed_costs": 31825,
-    "one_off": 60000,
-    "operating_income": -91348,
-    "cumulative_cash": -131014
-   },
-   {
-    "month": 3,
-    "bookings": 17.7,
-    "gmv": 17938,
-    "revenue": 1739,
-    "contribution": 795,
-    "fixed_costs": 31825,
-    "one_off": 10000,
-    "operating_income": -41030,
-    "cumulative_cash": -172043
-   },
-   {
-    "month": 4,
-    "bookings": 24.8,
-    "gmv": 25113,
-    "revenue": 2434,
-    "contribution": 1113,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -30712,
-    "cumulative_cash": -202755
-   },
-   {
-    "month": 5,
-    "bookings": 31.8,
-    "gmv": 32289,
-    "revenue": 3130,
-    "contribution": 1432,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -30393,
-    "cumulative_cash": -233149
-   },
-   {
-    "month": 6,
-    "bookings": 38.9,
-    "gmv": 39464,
-    "revenue": 3825,
-    "contribution": 1750,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -30075,
-    "cumulative_cash": -263224
-   },
-   {
-    "month": 7,
-    "bookings": 46.0,
-    "gmv": 46639,
-    "revenue": 4521,
-    "contribution": 2068,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -29757,
-    "cumulative_cash": -292981
-   },
-   {
-    "month": 8,
-    "bookings": 53.0,
-    "gmv": 53815,
-    "revenue": 5216,
-    "contribution": 2386,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -29439,
-    "cumulative_cash": -322420
-   },
-   {
-    "month": 9,
-    "bookings": 60.1,
-    "gmv": 60990,
-    "revenue": 5912,
-    "contribution": 2704,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -29121,
-    "cumulative_cash": -351541
-   },
-   {
-    "month": 10,
-    "bookings": 67.2,
-    "gmv": 68165,
-    "revenue": 6608,
-    "contribution": 3022,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -28803,
-    "cumulative_cash": -380344
-   },
-   {
-    "month": 11,
-    "bookings": 74.3,
-    "gmv": 75340,
-    "revenue": 7303,
-    "contribution": 3340,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -28485,
-    "cumulative_cash": -408829
-   },
-   {
-    "month": 12,
-    "bookings": 81.3,
-    "gmv": 82516,
-    "revenue": 7999,
-    "contribution": 3658,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -28167,
-    "cumulative_cash": -436996
-   },
-   {
-    "month": 13,
-    "bookings": 88.4,
-    "gmv": 89691,
-    "revenue": 8694,
-    "contribution": 3976,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -27849,
-    "cumulative_cash": -464844
-   },
-   {
-    "month": 14,
-    "bookings": 95.5,
-    "gmv": 96866,
-    "revenue": 9390,
-    "contribution": 4295,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -27530,
-    "cumulative_cash": -492375
-   },
-   {
-    "month": 15,
-    "bookings": 102.6,
-    "gmv": 104041,
-    "revenue": 10085,
-    "contribution": 4613,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -27212,
-    "cumulative_cash": -519587
-   },
-   {
-    "month": 16,
-    "bookings": 109.6,
-    "gmv": 111217,
-    "revenue": 10781,
-    "contribution": 4931,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -26894,
-    "cumulative_cash": -546482
-   },
-   {
-    "month": 17,
-    "bookings": 116.7,
-    "gmv": 118392,
-    "revenue": 11476,
-    "contribution": 5249,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -26576,
-    "cumulative_cash": -573058
-   },
-   {
-    "month": 18,
-    "bookings": 123.8,
-    "gmv": 125567,
-    "revenue": 12172,
-    "contribution": 5567,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -26258,
-    "cumulative_cash": -599316
-   },
-   {
-    "month": 19,
-    "bookings": 130.8,
-    "gmv": 132743,
-    "revenue": 12867,
-    "contribution": 5885,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -25940,
-    "cumulative_cash": -625256
-   },
-   {
-    "month": 20,
-    "bookings": 137.9,
-    "gmv": 139918,
-    "revenue": 13563,
-    "contribution": 6203,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -25622,
-    "cumulative_cash": -650877
-   },
-   {
-    "month": 21,
-    "bookings": 145.0,
-    "gmv": 147093,
-    "revenue": 14258,
-    "contribution": 6521,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -25304,
-    "cumulative_cash": -676181
-   },
-   {
-    "month": 22,
-    "bookings": 152.1,
-    "gmv": 154268,
-    "revenue": 14954,
-    "contribution": 6839,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -24986,
-    "cumulative_cash": -701167
-   },
-   {
-    "month": 23,
-    "bookings": 159.1,
-    "gmv": 161444,
-    "revenue": 15649,
-    "contribution": 7158,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -24667,
-    "cumulative_cash": -725834
-   },
-   {
-    "month": 24,
-    "bookings": 166.2,
-    "gmv": 168619,
-    "revenue": 16345,
-    "contribution": 7476,
-    "fixed_costs": 31825,
-    "one_off": 0,
-    "operating_income": -24349,
-    "cumulative_cash": -750183
-   }
+  "basis": "희경님 엑셀 v0.3.3(TargetCase) + 주연님 비용 가정 · 수지님 12/17 최종 기준",
+  "updated": "2026-12-17",
+  "measured": false,
+  "label": "추정 · 12/17 팀 기준",
+  "unit": "EUR",
+  "decisions": [
+    "호텔도 처음부터 공급에 포함",
+    "추천 숙소: 별 식당 500m 안, 호텔은 4성급 이상",
+    "다이내믹 프라이싱, 평균 결제액 €1,702 (3박 €1,275 + 2인 저녁 €428)",
+    "수수료: 숙소·호텔 12%, 식당 3%, 여행자 0% (낙관만 3%)",
+    "T1 점유율 1년차 1% → 2년차 3%",
+    "1~2년차 T1 → 3년차 T2 → 4년차~ 다른 미식 도시",
+    "시나리오 보수·기본·낙관 = 2년차 점유율 1.5%·3%·4% (엑셀 v0.3.3), 기본 = 중형",
+    "조달: 중형 약 €1.5M, 24개월",
+    "CAC €40 (신규 고객 50%), 민감도 €80·€150"
   ],
-  "base": [
-   {
-    "month": 1,
-    "bookings": 10.6,
-    "gmv": 10763,
-    "revenue": 1043,
-    "contribution": 477,
-    "fixed_costs": 53950,
-    "one_off": 8000,
-    "operating_income": -61473,
-    "cumulative_cash": -61473
-   },
-   {
-    "month": 2,
-    "bookings": 31.8,
-    "gmv": 32289,
-    "revenue": 3130,
-    "contribution": 1432,
-    "fixed_costs": 53950,
-    "one_off": 90000,
-    "operating_income": -142518,
-    "cumulative_cash": -203991
-   },
-   {
-    "month": 3,
-    "bookings": 53.0,
-    "gmv": 53815,
-    "revenue": 5216,
-    "contribution": 2386,
-    "fixed_costs": 53950,
-    "one_off": 25000,
-    "operating_income": -76564,
-    "cumulative_cash": -280555
-   },
-   {
-    "month": 4,
-    "bookings": 74.3,
-    "gmv": 75340,
-    "revenue": 7303,
-    "contribution": 3340,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -50610,
-    "cumulative_cash": -331165
-   },
-   {
-    "month": 5,
-    "bookings": 95.5,
-    "gmv": 96866,
-    "revenue": 9390,
-    "contribution": 4295,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -49655,
-    "cumulative_cash": -380821
-   },
-   {
-    "month": 6,
-    "bookings": 116.7,
-    "gmv": 118392,
-    "revenue": 11476,
-    "contribution": 5249,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -48701,
-    "cumulative_cash": -429522
-   },
-   {
-    "month": 7,
-    "bookings": 137.9,
-    "gmv": 139918,
-    "revenue": 13563,
-    "contribution": 6203,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -47747,
-    "cumulative_cash": -477269
-   },
-   {
-    "month": 8,
-    "bookings": 159.1,
-    "gmv": 161444,
-    "revenue": 15649,
-    "contribution": 7158,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -46792,
-    "cumulative_cash": -524061
-   },
-   {
-    "month": 9,
-    "bookings": 180.4,
-    "gmv": 182969,
-    "revenue": 17736,
-    "contribution": 8112,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -45838,
-    "cumulative_cash": -569899
-   },
-   {
-    "month": 10,
-    "bookings": 201.6,
-    "gmv": 204495,
-    "revenue": 19823,
-    "contribution": 9066,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -44884,
-    "cumulative_cash": -614783
-   },
-   {
-    "month": 11,
-    "bookings": 222.8,
-    "gmv": 226021,
-    "revenue": 21909,
-    "contribution": 10021,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -43929,
-    "cumulative_cash": -658712
-   },
-   {
-    "month": 12,
-    "bookings": 244.0,
-    "gmv": 247547,
-    "revenue": 23996,
-    "contribution": 10975,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -42975,
-    "cumulative_cash": -701688
-   },
-   {
-    "month": 13,
-    "bookings": 265.2,
-    "gmv": 269073,
-    "revenue": 26082,
-    "contribution": 11929,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -42021,
-    "cumulative_cash": -743708
-   },
-   {
-    "month": 14,
-    "bookings": 286.4,
-    "gmv": 290598,
-    "revenue": 28169,
-    "contribution": 12884,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -41066,
-    "cumulative_cash": -784775
-   },
-   {
-    "month": 15,
-    "bookings": 307.7,
-    "gmv": 312124,
-    "revenue": 30256,
-    "contribution": 13838,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -40112,
-    "cumulative_cash": -824887
-   },
-   {
-    "month": 16,
-    "bookings": 328.9,
-    "gmv": 333650,
-    "revenue": 32342,
-    "contribution": 14792,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -39158,
-    "cumulative_cash": -864045
-   },
-   {
-    "month": 17,
-    "bookings": 350.1,
-    "gmv": 355176,
-    "revenue": 34429,
-    "contribution": 15747,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -38203,
-    "cumulative_cash": -902248
-   },
-   {
-    "month": 18,
-    "bookings": 371.3,
-    "gmv": 376702,
-    "revenue": 36515,
-    "contribution": 16701,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -37249,
-    "cumulative_cash": -939497
-   },
-   {
-    "month": 19,
-    "bookings": 392.5,
-    "gmv": 398228,
-    "revenue": 38602,
-    "contribution": 17655,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -36295,
-    "cumulative_cash": -975792
-   },
-   {
-    "month": 20,
-    "bookings": 413.8,
-    "gmv": 419753,
-    "revenue": 40689,
-    "contribution": 18610,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -35340,
-    "cumulative_cash": -1011132
-   },
-   {
-    "month": 21,
-    "bookings": 435.0,
-    "gmv": 441279,
-    "revenue": 42775,
-    "contribution": 19564,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -34386,
-    "cumulative_cash": -1045518
-   },
-   {
-    "month": 22,
-    "bookings": 456.2,
-    "gmv": 462805,
-    "revenue": 44862,
-    "contribution": 20518,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -33432,
-    "cumulative_cash": -1078950
-   },
-   {
-    "month": 23,
-    "bookings": 477.4,
-    "gmv": 484331,
-    "revenue": 46948,
-    "contribution": 21473,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -32477,
-    "cumulative_cash": -1111427
-   },
-   {
-    "month": 24,
-    "bookings": 498.6,
-    "gmv": 505857,
-    "revenue": 49035,
-    "contribution": 22427,
-    "fixed_costs": 53950,
-    "one_off": 0,
-    "operating_income": -31523,
-    "cumulative_cash": -1142950
-   }
+  "assumptions": {
+    "package": {
+      "gmv": 1702.4,
+      "stay": 1274.5,
+      "dining": 427.9,
+      "nights": 3,
+      "guests": 2,
+      "nightly": 424.8,
+      "dinner_per_person_1star": 213.9
+    },
+    "commission": {
+      "stay": 0.12,
+      "restaurant": 0.03,
+      "guest": {
+        "conservative": 0,
+        "base": 0,
+        "optimistic": 0.03
+      }
+    },
+    "cac": 40,
+    "new_customer_share": 0.5,
+    "payment_refund_rate": 0.025,
+    "support_cost_per_booking": 8,
+    "conversion_rate": 0.02,
+    "card_click_rate": 0.25,
+    "market": {
+      "sam_t1": 154985851,
+      "sam_t2": 266732148,
+      "sam_t1_t2": 421717999,
+      "t1_listings": 2549,
+      "note": "에어비앤비 기준. 호텔 공급은 아직 미포함"
+    }
+  },
+  "kpis": [
+    {
+      "id": "gmv",
+      "name": "월 GMV",
+      "role": "North Star",
+      "unit": "EUR/월",
+      "definition": "플랫폼에서 결제된 패키지 금액 합계 (회사 매출 아님)",
+      "formula": "월 예약 건수 × 패키지당 평균 결제액",
+      "target_y1": 127897,
+      "target_y2": 395937,
+      "target_note": "연간 평균 (기본 시나리오)",
+      "direction": "up"
+    },
+    {
+      "id": "conversion",
+      "name": "예약 전환율",
+      "unit": "%",
+      "definition": "방문자 중 (사전)예약한 비율",
+      "formula": "예약 수 ÷ 방문자 수",
+      "target_y1": 0.02,
+      "target_y2": 0.02,
+      "target_note": "가정 (실측 없음)",
+      "direction": "up"
+    },
+    {
+      "id": "avg_order",
+      "name": "패키지당 평균 결제액",
+      "unit": "EUR",
+      "definition": "예약 1건의 평균 결제 금액",
+      "formula": "결제액 합 ÷ 예약 수",
+      "target_y1": 1702.4,
+      "target_y2": 1757.8,
+      "target_note": "엑셀 v0.3.3 (3박 + 2인 저녁)",
+      "direction": "up"
+    },
+    {
+      "id": "take_rate",
+      "name": "수수료율 (실효)",
+      "unit": "%",
+      "definition": "GMV 중 회사가 가져가는 비율",
+      "formula": "회사 매출 ÷ GMV",
+      "target_y1": 0.0974,
+      "target_y2": 0.0974,
+      "target_note": "숙소·호텔 12% + 식당 3% (런칭 프로모션 전)",
+      "direction": "hold"
+    },
+    {
+      "id": "cac",
+      "name": "가입 1명당 비용 (CAC)",
+      "unit": "EUR",
+      "definition": "신규 고객 1명을 얻는 데 든 마케팅비",
+      "formula": "마케팅비 ÷ 신규 고객 수",
+      "target_y1": 40,
+      "target_y2": 40,
+      "target_note": "12/5 결정. 민감도 €80·€150",
+      "direction": "down"
+    }
   ],
-  "optimistic": [
-   {
-    "month": 1,
-    "bookings": 17.7,
-    "gmv": 17938,
-    "revenue": 2277,
-    "contribution": 1333,
-    "fixed_costs": 91125,
-    "one_off": 8000,
-    "operating_income": -97792,
-    "cumulative_cash": -97792
-   },
-   {
-    "month": 2,
-    "bookings": 53.0,
-    "gmv": 53815,
-    "revenue": 6831,
-    "contribution": 4000,
-    "fixed_costs": 91125,
-    "one_off": 120000,
-    "operating_income": -207125,
-    "cumulative_cash": -304916
-   },
-   {
-    "month": 3,
-    "bookings": 88.4,
-    "gmv": 89691,
-    "revenue": 11385,
-    "contribution": 6667,
-    "fixed_costs": 91125,
-    "one_off": 50000,
-    "operating_income": -134458,
-    "cumulative_cash": -439374
-   },
-   {
-    "month": 4,
-    "bookings": 123.8,
-    "gmv": 125567,
-    "revenue": 15939,
-    "contribution": 9334,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -81791,
-    "cumulative_cash": -521165
-   },
-   {
-    "month": 5,
-    "bookings": 159.1,
-    "gmv": 161444,
-    "revenue": 20493,
-    "contribution": 12001,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -79124,
-    "cumulative_cash": -600289
-   },
-   {
-    "month": 6,
-    "bookings": 194.5,
-    "gmv": 197320,
-    "revenue": 25047,
-    "contribution": 14668,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -76457,
-    "cumulative_cash": -676747
-   },
-   {
-    "month": 7,
-    "bookings": 229.9,
-    "gmv": 233196,
-    "revenue": 29601,
-    "contribution": 17335,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -73790,
-    "cumulative_cash": -750537
-   },
-   {
-    "month": 8,
-    "bookings": 265.2,
-    "gmv": 269073,
-    "revenue": 34155,
-    "contribution": 20001,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -71124,
-    "cumulative_cash": -821661
-   },
-   {
-    "month": 9,
-    "bookings": 300.6,
-    "gmv": 304949,
-    "revenue": 38709,
-    "contribution": 22668,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -68457,
-    "cumulative_cash": -890117
-   },
-   {
-    "month": 10,
-    "bookings": 336.0,
-    "gmv": 340825,
-    "revenue": 43262,
-    "contribution": 25335,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -65790,
-    "cumulative_cash": -955907
-   },
-   {
-    "month": 11,
-    "bookings": 371.3,
-    "gmv": 376702,
-    "revenue": 47816,
-    "contribution": 28002,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -63123,
-    "cumulative_cash": -1019030
-   },
-   {
-    "month": 12,
-    "bookings": 406.7,
-    "gmv": 412578,
-    "revenue": 52370,
-    "contribution": 30669,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -60456,
-    "cumulative_cash": -1079486
-   },
-   {
-    "month": 13,
-    "bookings": 442.0,
-    "gmv": 448454,
-    "revenue": 56924,
-    "contribution": 33336,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -57789,
-    "cumulative_cash": -1137276
-   },
-   {
-    "month": 14,
-    "bookings": 477.4,
-    "gmv": 484331,
-    "revenue": 61478,
-    "contribution": 36003,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -55122,
-    "cumulative_cash": -1192398
-   },
-   {
-    "month": 15,
-    "bookings": 512.8,
-    "gmv": 520207,
-    "revenue": 66032,
-    "contribution": 38669,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -52456,
-    "cumulative_cash": -1244854
-   },
-   {
-    "month": 16,
-    "bookings": 548.1,
-    "gmv": 556083,
-    "revenue": 70586,
-    "contribution": 41336,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -49789,
-    "cumulative_cash": -1294642
-   },
-   {
-    "month": 17,
-    "bookings": 583.5,
-    "gmv": 591960,
-    "revenue": 75140,
-    "contribution": 44003,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -47122,
-    "cumulative_cash": -1341764
-   },
-   {
-    "month": 18,
-    "bookings": 618.9,
-    "gmv": 627836,
-    "revenue": 79694,
-    "contribution": 46670,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -44455,
-    "cumulative_cash": -1386219
-   },
-   {
-    "month": 19,
-    "bookings": 654.2,
-    "gmv": 663713,
-    "revenue": 84248,
-    "contribution": 49337,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -41788,
-    "cumulative_cash": -1428007
-   },
-   {
-    "month": 20,
-    "bookings": 689.6,
-    "gmv": 699589,
-    "revenue": 88802,
-    "contribution": 52004,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -39121,
-    "cumulative_cash": -1467129
-   },
-   {
-    "month": 21,
-    "bookings": 725.0,
-    "gmv": 735465,
-    "revenue": 93356,
-    "contribution": 54671,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -36454,
-    "cumulative_cash": -1503583
-   },
-   {
-    "month": 22,
-    "bookings": 760.3,
-    "gmv": 771342,
-    "revenue": 97910,
-    "contribution": 57337,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -33788,
-    "cumulative_cash": -1537371
-   },
-   {
-    "month": 23,
-    "bookings": 795.7,
-    "gmv": 807218,
-    "revenue": 102464,
-    "contribution": 60004,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -31121,
-    "cumulative_cash": -1568492
-   },
-   {
-    "month": 24,
-    "bookings": 831.0,
-    "gmv": 843094,
-    "revenue": 107018,
-    "contribution": 62671,
-    "fixed_costs": 91125,
-    "one_off": 0,
-    "operating_income": -28454,
-    "cumulative_cash": -1596945
-   }
+  "kpi_tree": [
+    "월 GMV = 월 방문자 × 예약 전환율 × 패키지당 평균 결제액",
+    "월 매출 = 월 GMV × 수수료율",
+    "예약 1건당 공헌이익 = 건당 매출 − 결제·환불 − 고객 응대 − CAC × 신규 비율",
+    "월 영업이익 = 예약 수 × 건당 공헌이익 − 고정비"
+  ],
+  "funnel_y1_monthly_base": [
+    {
+      "step": "랜딩 방문자",
+      "value": 3756,
+      "rate_from_prev": null
+    },
+    {
+      "step": "패키지 카드 클릭",
+      "value": 939,
+      "rate_from_prev": 0.25
+    },
+    {
+      "step": "사전예약 (= 예약)",
+      "value": 75,
+      "rate_from_prev": 0.08
+    },
+    {
+      "step": "월 GMV (€)",
+      "value": 127897,
+      "rate_from_prev": null
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "conservative",
+      "label": "보수",
+      "team": "소형",
+      "share_y1": 0.005,
+      "share_y2": 0.015,
+      "guest_fee": 0.0,
+      "y1": {
+        "bookings": 437,
+        "gmv": 567124,
+        "revenue": 39409
+      },
+      "y2": {
+        "bookings": 1319,
+        "gmv": 1738488,
+        "revenue": 130312
+      },
+      "month24": {
+        "bookings": 105,
+        "gmv": 138369,
+        "revenue": 10372,
+        "operating_income": -27853
+      },
+      "contribution_per_booking": 45.7,
+      "breakeven_bookings_per_month": 841,
+      "breakeven_share_t1": 0.0846,
+      "breakeven_share_t1t2": 0.0311,
+      "breakeven_within_24m": false,
+      "max_cumulative_deficit": 778891,
+      "funding_needed": 856780,
+      "partner_restaurants_y1": 11,
+      "partner_restaurants_y2": 20,
+      "commission_stay": 0.1,
+      "commission_restaurant": 0.02
+    },
+    {
+      "id": "base",
+      "label": "기본",
+      "team": "중형",
+      "share_y1": 0.01,
+      "share_y2": 0.03,
+      "guest_fee": 0.0,
+      "y1": {
+        "bookings": 902,
+        "gmv": 1534767,
+        "revenue": 134510
+      },
+      "y2": {
+        "bookings": 2703,
+        "gmv": 4751240,
+        "revenue": 438802
+      },
+      "month24": {
+        "bookings": 210,
+        "gmv": 369174,
+        "revenue": 34095,
+        "operating_income": -34965
+      },
+      "contribution_per_booking": 95.2,
+      "breakeven_bookings_per_month": 597,
+      "breakeven_share_t1": 0.0787,
+      "breakeven_share_t1t2": 0.0289,
+      "breakeven_within_24m": false,
+      "max_cumulative_deficit": 1102568,
+      "funding_needed": 1212824,
+      "partner_restaurants_y1": 22,
+      "partner_restaurants_y2": 40,
+      "commission_stay": 0.12,
+      "commission_restaurant": 0.03
+    },
+    {
+      "id": "optimistic",
+      "label": "낙관",
+      "team": "대형",
+      "share_y1": 0.015,
+      "share_y2": 0.04,
+      "guest_fee": 0.03,
+      "y1": {
+        "bookings": 1366,
+        "gmv": 3611738,
+        "revenue": 452418
+      },
+      "y2": {
+        "bookings": 3642,
+        "gmv": 9575740,
+        "revenue": 1236569
+      },
+      "month24": {
+        "bookings": 280,
+        "gmv": 720804,
+        "revenue": 92298,
+        "operating_income": -24689
+      },
+      "contribution_per_booking": 250.8,
+      "breakeven_bookings_per_month": 384,
+      "breakeven_share_t1": 0.0786,
+      "breakeven_share_t1t2": 0.0289,
+      "breakeven_within_24m": false,
+      "max_cumulative_deficit": 1145933,
+      "funding_needed": 1260527,
+      "partner_restaurants_y1": 33,
+      "partner_restaurants_y2": 53,
+      "commission_stay": 0.15,
+      "commission_restaurant": 0.04
+    }
+  ],
+  "monthly": {
+    "conservative": [
+      {
+        "month": 1,
+        "bookings": 4.0,
+        "gmv": 5146,
+        "revenue": 358,
+        "contribution": 118,
+        "fixed_costs": 31825,
+        "one_off": 8000,
+        "operating_income": -39707,
+        "cumulative_cash": -39707
+      },
+      {
+        "month": 2,
+        "bookings": 9.1,
+        "gmv": 11775,
+        "revenue": 818,
+        "contribution": 270,
+        "fixed_costs": 31825,
+        "one_off": 60000,
+        "operating_income": -91555,
+        "cumulative_cash": -131262
+      },
+      {
+        "month": 3,
+        "bookings": 16.5,
+        "gmv": 21388,
+        "revenue": 1486,
+        "contribution": 490,
+        "fixed_costs": 31825,
+        "one_off": 10000,
+        "operating_income": -41335,
+        "cumulative_cash": -172597
+      },
+      {
+        "month": 4,
+        "bookings": 23.1,
+        "gmv": 29962,
+        "revenue": 2082,
+        "contribution": 687,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -31138,
+        "cumulative_cash": -203735
+      },
+      {
+        "month": 5,
+        "bookings": 29.8,
+        "gmv": 38701,
+        "revenue": 2689,
+        "contribution": 887,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -30938,
+        "cumulative_cash": -234672
+      },
+      {
+        "month": 6,
+        "bookings": 38.2,
+        "gmv": 49674,
+        "revenue": 3452,
+        "contribution": 1139,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -30686,
+        "cumulative_cash": -265358
+      },
+      {
+        "month": 7,
+        "bookings": 42.8,
+        "gmv": 55608,
+        "revenue": 3864,
+        "contribution": 1275,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -30550,
+        "cumulative_cash": -295908
+      },
+      {
+        "month": 8,
+        "bookings": 25.0,
+        "gmv": 32500,
+        "revenue": 2258,
+        "contribution": 745,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -31080,
+        "cumulative_cash": -326988
+      },
+      {
+        "month": 9,
+        "bookings": 57.4,
+        "gmv": 74511,
+        "revenue": 5178,
+        "contribution": 1709,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -30116,
+        "cumulative_cash": -357104
+      },
+      {
+        "month": 10,
+        "bookings": 63.5,
+        "gmv": 82495,
+        "revenue": 5733,
+        "contribution": 1892,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -29933,
+        "cumulative_cash": -387038
+      },
+      {
+        "month": 11,
+        "bookings": 64.3,
+        "gmv": 83480,
+        "revenue": 5801,
+        "contribution": 1914,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -29911,
+        "cumulative_cash": -416949
+      },
+      {
+        "month": 12,
+        "bookings": 63.1,
+        "gmv": 81884,
+        "revenue": 5690,
+        "contribution": 1878,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -29947,
+        "cumulative_cash": -446896
+      },
+      {
+        "month": 13,
+        "bookings": 98.3,
+        "gmv": 129568,
+        "revenue": 9712,
+        "contribution": 3719,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -28106,
+        "cumulative_cash": -475002
+      },
+      {
+        "month": 14,
+        "bookings": 90.6,
+        "gmv": 119382,
+        "revenue": 8949,
+        "contribution": 3427,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -28398,
+        "cumulative_cash": -503400
+      },
+      {
+        "month": 15,
+        "bookings": 109.7,
+        "gmv": 144564,
+        "revenue": 10836,
+        "contribution": 4150,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -27675,
+        "cumulative_cash": -531075
+      },
+      {
+        "month": 16,
+        "bookings": 115.3,
+        "gmv": 151893,
+        "revenue": 11385,
+        "contribution": 4360,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -27465,
+        "cumulative_cash": -558540
+      },
+      {
+        "month": 17,
+        "bookings": 119.1,
+        "gmv": 156956,
+        "revenue": 11765,
+        "contribution": 4506,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -27319,
+        "cumulative_cash": -585859
+      },
+      {
+        "month": 18,
+        "bookings": 127.4,
+        "gmv": 167881,
+        "revenue": 12584,
+        "contribution": 4819,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -27006,
+        "cumulative_cash": -612865
+      },
+      {
+        "month": 19,
+        "bookings": 122.3,
+        "gmv": 161086,
+        "revenue": 12074,
+        "contribution": 4624,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -27201,
+        "cumulative_cash": -640066
+      },
+      {
+        "month": 20,
+        "bookings": 60.5,
+        "gmv": 79734,
+        "revenue": 5977,
+        "contribution": 2289,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -29536,
+        "cumulative_cash": -669602
+      },
+      {
+        "month": 21,
+        "bookings": 127.4,
+        "gmv": 167881,
+        "revenue": 12584,
+        "contribution": 4819,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -27006,
+        "cumulative_cash": -696608
+      },
+      {
+        "month": 22,
+        "bookings": 127.0,
+        "gmv": 167282,
+        "revenue": 12539,
+        "contribution": 4802,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -27023,
+        "cumulative_cash": -723631
+      },
+      {
+        "month": 23,
+        "bookings": 116.8,
+        "gmv": 153891,
+        "revenue": 11535,
+        "contribution": 4418,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -27407,
+        "cumulative_cash": -751038
+      },
+      {
+        "month": 24,
+        "bookings": 105.0,
+        "gmv": 138369,
+        "revenue": 10372,
+        "contribution": 3972,
+        "fixed_costs": 31825,
+        "one_off": 0,
+        "operating_income": -27853,
+        "cumulative_cash": -778891
+      }
+    ],
+    "base": [
+      {
+        "month": 1,
+        "bookings": 9.9,
+        "gmv": 16821,
+        "revenue": 1474,
+        "contribution": 777,
+        "fixed_costs": 53950,
+        "one_off": 8000,
+        "operating_income": -61173,
+        "cumulative_cash": -61173
+      },
+      {
+        "month": 2,
+        "bookings": 18.1,
+        "gmv": 30869,
+        "revenue": 2705,
+        "contribution": 1426,
+        "fixed_costs": 53950,
+        "one_off": 90000,
+        "operating_income": -142524,
+        "cumulative_cash": -203697
+      },
+      {
+        "month": 3,
+        "bookings": 32.9,
+        "gmv": 56071,
+        "revenue": 4914,
+        "contribution": 2590,
+        "fixed_costs": 53950,
+        "one_off": 25000,
+        "operating_income": -76360,
+        "cumulative_cash": -280057
+      },
+      {
+        "month": 4,
+        "bookings": 46.1,
+        "gmv": 78551,
+        "revenue": 6884,
+        "contribution": 3629,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -50321,
+        "cumulative_cash": -330378
+      },
+      {
+        "month": 5,
+        "bookings": 59.6,
+        "gmv": 101462,
+        "revenue": 8892,
+        "contribution": 4687,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -49263,
+        "cumulative_cash": -379641
+      },
+      {
+        "month": 6,
+        "bookings": 76.5,
+        "gmv": 130229,
+        "revenue": 11414,
+        "contribution": 6016,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -47934,
+        "cumulative_cash": -427575
+      },
+      {
+        "month": 7,
+        "bookings": 85.6,
+        "gmv": 145784,
+        "revenue": 12777,
+        "contribution": 6734,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -47216,
+        "cumulative_cash": -474791
+      },
+      {
+        "month": 8,
+        "bookings": 76.3,
+        "gmv": 129833,
+        "revenue": 11379,
+        "contribution": 5998,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -47952,
+        "cumulative_cash": -522743
+      },
+      {
+        "month": 9,
+        "bookings": 114.7,
+        "gmv": 195344,
+        "revenue": 17120,
+        "contribution": 9024,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -44926,
+        "cumulative_cash": -567670
+      },
+      {
+        "month": 10,
+        "bookings": 127.0,
+        "gmv": 216273,
+        "revenue": 18955,
+        "contribution": 9991,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -43959,
+        "cumulative_cash": -611629
+      },
+      {
+        "month": 11,
+        "bookings": 128.6,
+        "gmv": 218857,
+        "revenue": 19181,
+        "contribution": 10110,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -43840,
+        "cumulative_cash": -655469
+      },
+      {
+        "month": 12,
+        "bookings": 126.1,
+        "gmv": 214671,
+        "revenue": 18814,
+        "contribution": 9917,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -44033,
+        "cumulative_cash": -699502
+      },
+      {
+        "month": 13,
+        "bookings": 197.5,
+        "gmv": 347134,
+        "revenue": 32060,
+        "contribution": 17852,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -36098,
+        "cumulative_cash": -735601
+      },
+      {
+        "month": 14,
+        "bookings": 181.2,
+        "gmv": 318517,
+        "revenue": 29417,
+        "contribution": 16380,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -37570,
+        "cumulative_cash": -773171
+      },
+      {
+        "month": 15,
+        "bookings": 219.4,
+        "gmv": 385705,
+        "revenue": 35622,
+        "contribution": 19835,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -34115,
+        "cumulative_cash": -807286
+      },
+      {
+        "month": 16,
+        "bookings": 230.6,
+        "gmv": 405257,
+        "revenue": 37428,
+        "contribution": 20841,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -33109,
+        "cumulative_cash": -840395
+      },
+      {
+        "month": 17,
+        "bookings": 238.2,
+        "gmv": 418765,
+        "revenue": 38675,
+        "contribution": 21535,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -32415,
+        "cumulative_cash": -872810
+      },
+      {
+        "month": 18,
+        "bookings": 254.8,
+        "gmv": 447915,
+        "revenue": 41367,
+        "contribution": 23034,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -30916,
+        "cumulative_cash": -903726
+      },
+      {
+        "month": 19,
+        "bookings": 244.5,
+        "gmv": 429785,
+        "revenue": 39693,
+        "contribution": 22102,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -31848,
+        "cumulative_cash": -935574
+      },
+      {
+        "month": 20,
+        "bookings": 184.4,
+        "gmv": 324168,
+        "revenue": 29939,
+        "contribution": 16670,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -37280,
+        "cumulative_cash": -972853
+      },
+      {
+        "month": 21,
+        "bookings": 254.8,
+        "gmv": 447915,
+        "revenue": 41367,
+        "contribution": 23034,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -30916,
+        "cumulative_cash": -1003769
+      },
+      {
+        "month": 22,
+        "bookings": 253.9,
+        "gmv": 446315,
+        "revenue": 41220,
+        "contribution": 22952,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -30998,
+        "cumulative_cash": -1034767
+      },
+      {
+        "month": 23,
+        "bookings": 233.6,
+        "gmv": 410589,
+        "revenue": 37920,
+        "contribution": 21115,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -32835,
+        "cumulative_cash": -1067603
+      },
+      {
+        "month": 24,
+        "bookings": 210.0,
+        "gmv": 369174,
+        "revenue": 34095,
+        "contribution": 18985,
+        "fixed_costs": 53950,
+        "one_off": 0,
+        "operating_income": -34965,
+        "cumulative_cash": -1102568
+      }
+    ],
+    "optimistic": [
+      {
+        "month": 1,
+        "bookings": 14.8,
+        "gmv": 39191,
+        "revenue": 4909,
+        "contribution": 3514,
+        "fixed_costs": 91125,
+        "one_off": 8000,
+        "operating_income": -95611,
+        "cumulative_cash": -95611
+      },
+      {
+        "month": 2,
+        "bookings": 27.2,
+        "gmv": 71921,
+        "revenue": 9009,
+        "contribution": 6449,
+        "fixed_costs": 91125,
+        "one_off": 120000,
+        "operating_income": -204676,
+        "cumulative_cash": -300286
+      },
+      {
+        "month": 3,
+        "bookings": 49.4,
+        "gmv": 130638,
+        "revenue": 16364,
+        "contribution": 11715,
+        "fixed_costs": 91125,
+        "one_off": 50000,
+        "operating_income": -129410,
+        "cumulative_cash": -429696
+      },
+      {
+        "month": 4,
+        "bookings": 69.2,
+        "gmv": 183014,
+        "revenue": 22925,
+        "contribution": 16412,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -74713,
+        "cumulative_cash": -504410
+      },
+      {
+        "month": 5,
+        "bookings": 89.4,
+        "gmv": 236393,
+        "revenue": 29611,
+        "contribution": 21198,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -69927,
+        "cumulative_cash": -574336
+      },
+      {
+        "month": 6,
+        "bookings": 114.7,
+        "gmv": 303418,
+        "revenue": 38007,
+        "contribution": 27209,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -63916,
+        "cumulative_cash": -638253
+      },
+      {
+        "month": 7,
+        "bookings": 128.5,
+        "gmv": 339660,
+        "revenue": 42547,
+        "contribution": 30459,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -60666,
+        "cumulative_cash": -698919
+      },
+      {
+        "month": 8,
+        "bookings": 128.0,
+        "gmv": 338415,
+        "revenue": 42391,
+        "contribution": 30347,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -60778,
+        "cumulative_cash": -759697
+      },
+      {
+        "month": 9,
+        "bookings": 172.1,
+        "gmv": 455127,
+        "revenue": 57011,
+        "contribution": 40813,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -50312,
+        "cumulative_cash": -810009
+      },
+      {
+        "month": 10,
+        "bookings": 190.6,
+        "gmv": 503891,
+        "revenue": 63119,
+        "contribution": 45186,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -45939,
+        "cumulative_cash": -855948
+      },
+      {
+        "month": 11,
+        "bookings": 192.8,
+        "gmv": 509911,
+        "revenue": 63873,
+        "contribution": 45726,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -45399,
+        "cumulative_cash": -901347
+      },
+      {
+        "month": 12,
+        "bookings": 189.2,
+        "gmv": 500158,
+        "revenue": 62651,
+        "contribution": 44851,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -46274,
+        "cumulative_cash": -947621
+      },
+      {
+        "month": 13,
+        "bookings": 263.3,
+        "gmv": 723662,
+        "revenue": 95048,
+        "contribution": 69583,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -21542,
+        "cumulative_cash": -969163
+      },
+      {
+        "month": 14,
+        "bookings": 241.6,
+        "gmv": 653964,
+        "revenue": 85405,
+        "contribution": 62290,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -28835,
+        "cumulative_cash": -997997
+      },
+      {
+        "month": 15,
+        "bookings": 292.6,
+        "gmv": 783146,
+        "revenue": 101843,
+        "contribution": 74072,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -17053,
+        "cumulative_cash": -1015051
+      },
+      {
+        "month": 16,
+        "bookings": 307.4,
+        "gmv": 815894,
+        "revenue": 105754,
+        "contribution": 76749,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -14376,
+        "cumulative_cash": -1029427
+      },
+      {
+        "month": 17,
+        "bookings": 317.7,
+        "gmv": 837476,
+        "revenue": 108268,
+        "contribution": 78437,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -12688,
+        "cumulative_cash": -1042115
+      },
+      {
+        "month": 18,
+        "bookings": 339.8,
+        "gmv": 890949,
+        "revenue": 114937,
+        "contribution": 83149,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -7976,
+        "cumulative_cash": -1050090
+      },
+      {
+        "month": 19,
+        "bookings": 326.0,
+        "gmv": 851088,
+        "revenue": 109601,
+        "contribution": 79195,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -11930,
+        "cumulative_cash": -1062020
+      },
+      {
+        "month": 20,
+        "bookings": 284.2,
+        "gmv": 739207,
+        "revenue": 95051,
+        "contribution": 68613,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -22512,
+        "cumulative_cash": -1084532
+      },
+      {
+        "month": 21,
+        "bookings": 339.8,
+        "gmv": 880876,
+        "revenue": 113124,
+        "contribution": 81588,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -9537,
+        "cumulative_cash": -1094069
+      },
+      {
+        "month": 22,
+        "bookings": 338.6,
+        "gmv": 875330,
+        "revenue": 112288,
+        "contribution": 80925,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -10200,
+        "cumulative_cash": -1104270
+      },
+      {
+        "month": 23,
+        "bookings": 311.5,
+        "gmv": 803345,
+        "revenue": 102954,
+        "contribution": 74150,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -16975,
+        "cumulative_cash": -1121245
+      },
+      {
+        "month": 24,
+        "bookings": 280.0,
+        "gmv": 720804,
+        "revenue": 92298,
+        "contribution": 66436,
+        "fixed_costs": 91125,
+        "one_off": 0,
+        "operating_income": -24689,
+        "cumulative_cash": -1145933
+      }
+    ]
+  },
+  "unit_economics": {
+    "base": {
+      "package_gmv": 1702.36,
+      "stay": 1274.5,
+      "dining": 427.86,
+      "stay_commission": 152.94,
+      "restaurant_commission": 12.84,
+      "guest_fee": 0.0,
+      "revenue": 165.78,
+      "take_rate": 0.0974,
+      "payment_refund": 42.56,
+      "support": 8,
+      "marketing": 20.0,
+      "contribution": 95.22
+    },
+    "optimistic": {
+      "package_gmv": 2644.19,
+      "stay": 1712.39,
+      "dining": 916.8,
+      "stay_commission": 256.86,
+      "restaurant_commission": 36.67,
+      "guest_fee": 51.37,
+      "revenue": 344.9,
+      "take_rate": 0.1304,
+      "payment_refund": 66.1,
+      "support": 8,
+      "marketing": 20.0,
+      "contribution": 250.8
+    },
+    "direct_vs_ota": {
+      "direct": 95.22,
+      "ota": 12.1
+    }
+  },
+  "cac_sensitivity": [
+    {
+      "cac": 40,
+      "marketing_per_booking": 20.0,
+      "contribution_per_booking": 95.2,
+      "breakeven_bookings_per_month": 597,
+      "breakeven_share_t1": 0.0787,
+      "breakeven_share_t1t2": 0.0289
+    },
+    {
+      "cac": 80,
+      "marketing_per_booking": 40.0,
+      "contribution_per_booking": 75.2,
+      "breakeven_bookings_per_month": 766,
+      "breakeven_share_t1": 0.101,
+      "breakeven_share_t1t2": 0.0371
+    },
+    {
+      "cac": 150,
+      "marketing_per_booking": 75.0,
+      "contribution_per_booking": 40.2,
+      "breakeven_bookings_per_month": 1524,
+      "breakeven_share_t1": 0.2009,
+      "breakeven_share_t1t2": 0.0738
+    }
+  ],
+  "funding": {
+    "decided": 1500000,
+    "needed_base": 1212824,
+    "buffer": 287176,
+    "extra_months": 8.2,
+    "reserve_rate": 0.1,
+    "use_of_proceeds_24m": [
+      {
+        "label": "인건비 (부대비용 포함)",
+        "amount": 1078800,
+        "share": 0.6437
+      },
+      {
+        "label": "마케팅 (신규 고객 × CAC)",
+        "amount": 72093,
+        "share": 0.043
+      },
+      {
+        "label": "기타 고정비 (사무실·툴·출장)",
+        "amount": 216000,
+        "share": 0.1289
+      },
+      {
+        "label": "일회성 (법인 설립·시스템 구축·런칭)",
+        "amount": 123000,
+        "share": 0.0734
+      },
+      {
+        "label": "결제·환불·고객 응대",
+        "amount": 185987,
+        "share": 0.111
+      }
+    ],
+    "costs_24m_total": 1675880,
+    "revenue_24m_total": 573313
+  },
+  "roadmap": [
+    {
+      "stage": "1~2년차",
+      "area": "T1: 숙소 500m 안 별 식당 6곳 이상",
+      "status": "모델 계산 범위"
+    },
+    {
+      "stage": "3년차",
+      "area": "T2: 별 식당 3~5곳",
+      "status": "흑자 조건: T1+T2 시장의 약 2.9%"
+    },
+    {
+      "stage": "4년차~",
+      "area": "다른 미식 도시",
+      "status": "모델 밖"
+    }
+  ],
+  "not_in_model": [
+    "호텔 공급(별 식당 500m 안 4성급 이상 호텔 목록·객실 매출)",
+    "고객 선택별 가격 분포 (평균 결제액 하나로 계산)",
+    "3년차 이후 손익과 T2 확장 비용"
   ]
- },
- "unit_economics": {
-  "base": {
-   "package_gmv": 1014.5,
-   "stay": 754.5,
-   "dining": 260,
-   "stay_commission": 90.5,
-   "restaurant_commission": 7.8,
-   "guest_fee": 0,
-   "revenue": 98.3,
-   "take_rate": 0.0969,
-   "payment_refund": 25.4,
-   "support": 8,
-   "marketing": 20,
-   "contribution": 45.0
-  },
-  "optimistic": {
-   "package_gmv": 1014.5,
-   "stay": 754.5,
-   "dining": 260,
-   "stay_commission": 90.5,
-   "restaurant_commission": 7.8,
-   "guest_fee": 30.4,
-   "revenue": 128.8,
-   "take_rate": 0.1269,
-   "payment_refund": 25.4,
-   "support": 8,
-   "marketing": 20,
-   "contribution": 75.4
-  },
-  "direct_vs_ota": {
-   "direct": 45.0,
-   "ota": 7.2
-  }
- },
- "cac_sensitivity": [
-  {
-   "cac": 40,
-   "marketing_per_booking": 20,
-   "contribution_per_booking": 45.0,
-   "breakeven_bookings_per_month": 1199,
-   "breakeven_share_t1": 0.0942,
-   "breakeven_share_t1t2": 0.0346
-  },
-  {
-   "cac": 80,
-   "marketing_per_booking": 40,
-   "contribution_per_booking": 25.0,
-   "breakeven_bookings_per_month": 2160,
-   "breakeven_share_t1": 0.1697,
-   "breakeven_share_t1t2": 0.0624
-  },
-  {
-   "cac": 150,
-   "marketing_per_booking": 75,
-   "contribution_per_booking": -10.0,
-   "breakeven_bookings_per_month": null,
-   "breakeven_share_t1": null,
-   "breakeven_share_t1t2": null
-  }
- ],
- "funding": {
-  "decided": 1500000,
-  "needed_base": 1257245,
-  "buffer": 242755,
-  "extra_months": 7.7,
-  "reserve_rate": 0.1,
-  "use_of_proceeds_24m": [
-   {
-    "label": "인건비 (부대비용 포함)",
-    "amount": 1078800,
-    "share": 0.6186
-   },
-   {
-    "label": "마케팅 (신규 고객 × CAC)",
-    "amount": 122217,
-    "share": 0.0701
-   },
-   {
-    "label": "기타 고정비 (사무실·툴·출장)",
-    "amount": 216000,
-    "share": 0.1239
-   },
-   {
-    "label": "일회성 (법인 설립·시스템 구축·런칭)",
-    "amount": 123000,
-    "share": 0.0705
-   },
-   {
-    "label": "결제·환불·고객 응대",
-    "amount": 203872,
-    "share": 0.1169
-   }
-  ],
-  "costs_24m_total": 1743889,
-  "revenue_24m_total": 600939
- },
- "roadmap": [
-  {
-   "stage": "1~2년차",
-   "area": "T1: 숙소 500m 안 별 식당 6곳 이상",
-   "status": "모델 계산 범위"
-  },
-  {
-   "stage": "3년차",
-   "area": "T2: 별 식당 3~5곳",
-   "status": "흑자 조건: T1+T2 시장의 약 3.5%"
-  },
-  {
-   "stage": "4년차~",
-   "area": "다른 미식 도시",
-   "status": "모델 밖"
-  }
- ],
- "not_in_model": [
-  "호텔 공급(별 식당 500m 안 4성급 이상 호텔 목록·객실 매출)",
-  "고객 선택별 가격 분포 (평균 결제액 하나로 계산)",
-  "3년차 이후 손익과 T2 확장 비용"
- ]
 }

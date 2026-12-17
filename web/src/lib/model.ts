@@ -1,5 +1,5 @@
-// 운영 콘솔 숫자의 단일 출처: public/data/model.json(12/5 팀 결정 통일본, 임시 숫자).
-// 희경님 최종본이 오면 파일만 바꾼다. 화면 코드에 숫자를 직접 쓰지 않는다.
+// 운영 콘솔 숫자의 단일 출처: public/data/model.json(12/17 수지님 최종 기준 = 희경님 엑셀 v0.3.3).
+// 숫자가 바뀌면 파일만 바꾼다. 화면 코드에 숫자를 직접 쓰지 않는다.
 import raw from "../../public/data/model.json";
 
 export type ScenarioId = "conservative" | "base" | "optimistic";
@@ -36,6 +36,12 @@ export type Scenario = {
   breakeven_within_24m: boolean;
   max_cumulative_deficit: number;
   funding_needed: number;
+  /** 제휴 별 식당 수(엑셀 계획). 12/17 추가, 없을 수 있음 */
+  partner_restaurants_y1?: number;
+  partner_restaurants_y2?: number;
+  /** 시나리오별 수수료율(숙소·식당). 12/17 추가, 없으면 assumptions.commission */
+  commission_stay?: number;
+  commission_restaurant?: number;
 };
 
 export type MonthRow = {
@@ -88,6 +94,7 @@ export type Model = {
       nights: number;
       guests: number;
       nightly: number;
+      /** 키 이름은 옛 기준(1★) 그대로. 12/17부터 값은 별 등급 평균 저녁 1인 가격 */
       dinner_per_person_1star: number;
     };
     commission: { stay: number; restaurant: number; guest: Record<ScenarioId, number> };
@@ -122,7 +129,7 @@ export type Model = {
 
 export const model = raw as unknown as Model;
 
-/** 화면 배지 문구(실측이 아니면 "추정 · 12/5 팀 가정") */
+/** 화면 배지 문구(실측이 아니면 model.json label, 예: "추정 · 12/17 팀 기준") */
 export const MODEL_LABEL = model.measured ? "실측" : model.label;
 
 export function scenario(id: ScenarioId): Scenario {
